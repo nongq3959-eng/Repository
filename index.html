@@ -3,60 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>3D Platformer Online</title>
+<title>Sisbaw — 3D Platformer Online</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: #0f172a; font-family: system-ui, sans-serif;
-    touch-action: none;
+    overflow: hidden; background: #020617; font-family: system-ui, sans-serif;
+    touch-action: none; color: #f8fafc;
   }
-  #lobbyOverlay {
-    position: fixed; inset: 0; z-index: 25;
-    background: rgba(2, 6, 23, 0.92); backdrop-filter: blur(8px);
+
+  /* หน้าสร้าง / เข้าสู่ระบบ ID */
+  #authOverlay {
+    position: fixed; inset: 0; z-index: 35;
+    background: rgba(2, 6, 23, 0.96); backdrop-filter: blur(8px);
     display: flex; align-items: center; justify-content: center; padding: 16px;
+    touch-action: auto;
   }
-  .panel {
-    width: 100%; max-width: 400px; background: #0f172a;
-    border: 1px solid #334155; border-radius: 20px; padding: 18px;
-    color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  .auth-card {
+    width: 100%; max-width: 390px; background: #0f172a;
+    border: 1px solid #334155; border-radius: 22px; padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   }
-  .panel h1 { margin: 0 0 4px; font-size: 20px; color: #38bdf8; }
-  .panel p.sub { margin: 0 0 14px; font-size: 12px; color: #94a3b8; }
+  .brand-title { font-size: 24px; font-weight: 900; color: #38bdf8; text-align: center; letter-spacing: 0.5px; }
+  .brand-sub { font-size: 12px; color: #94a3b8; text-align: center; margin: 4px 0 14px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    padding: 9px; border-radius: 12px; border: 1px solid #334155;
+    background: #020617; color: #cbd5e1; font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+  .tab-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
   .field { margin-bottom: 10px; }
   .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
   .field input {
     width: 100%; padding: 10px 12px; border-radius: 12px;
     border: 1px solid #475569; background: #020617; color: #fff; font-size: 14px;
+    user-select: text; -webkit-user-select: text;
   }
-  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .auth-submit {
+    width: 100%; padding: 11px; border-radius: 12px; border: none;
+    background: #10b981; color: #052e16; font-weight: 900; font-size: 14px; cursor: pointer;
+  }
+  #authMsg { min-height: 18px; font-size: 12px; color: #fca5a5; text-align: center; margin-top: 8px; }
+  .saved-box {
+    margin-top: 10px; padding: 8px 10px; border-radius: 12px;
+    background: #020617; border: 1px solid #1e293b; font-size: 11px; color: #94a3b8;
+  }
+
+  /* หน้าล็อบบี้ห้องเล่น */
+  #lobbyOverlay {
+    position: fixed; inset: 0; z-index: 25;
+    background: rgba(2, 6, 23, 0.92); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+    touch-action: auto;
+  }
+  .panel {
+    width: 100%; max-width: 400px; background: #0f172a;
+    border: 1px solid #334155; border-radius: 20px; padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .id-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #020617; border: 1px solid #334155; border-radius: 14px;
+    padding: 9px 12px; margin-bottom: 12px; font-size: 12px;
+  }
+  .id-name { color: #34d399; font-weight: 900; }
+  .logout-btn {
+    background: #7f1d1d; color: #fecaca; border: 1px solid #f87171;
+    border-radius: 9px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .panel h1 { margin: 0 0 4px; font-size: 20px; color: #38bdf8; }
+  .panel p.sub { margin: 0 0 12px; font-size: 12px; color: #94a3b8; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
   .pbtn {
     flex: 1; padding: 10px 12px; border-radius: 12px; border: none;
     font-weight: 800; font-size: 13px; cursor: pointer; color: #fff;
   }
   .btn-blue { background: #2563eb; }
   .btn-green { background: #059669; }
-  .btn-amber { background: #d97706; color: #090d16; width: 100%; margin-top: 12px; padding: 12px; }
+  .btn-amber { background: #f59e0b; color: #090d16; width: 100%; margin-top: 12px; padding: 12px; font-weight: 900; }
   #netStatus { margin-top: 10px; font-size: 12px; color: #fbbf24; min-height: 18px; text-align: center; }
 
+  /* HUD ตอนเล่น */
   #hud {
     position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
     display: none; justify-content: space-between; align-items: flex-start;
     pointer-events: none; gap: 8px;
   }
   .pill {
-    background: rgba(15, 23, 42, 0.82); color: #f8fafc;
+    background: rgba(15, 23, 42, 0.84); color: #f8fafc;
     border: 1px solid rgba(148, 163, 184, 0.35);
     padding: 8px 11px; border-radius: 12px; font-size: 11px;
     backdrop-filter: blur(6px);
   }
   .hud-actions { display: flex; gap: 6px; pointer-events: auto; }
   .small-btn {
-    background: rgba(30, 41, 59, 0.9); color: #f8fafc;
+    background: rgba(30, 41, 59, 0.92); color: #f8fafc;
     border: 1px solid rgba(148, 163, 184, 0.45);
     padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
 
+  /* ปุ่มบังคับบนหน้าจอ */
   #controls {
     position: fixed; bottom: 18px; left: 16px; right: 16px; z-index: 10;
     display: none; justify-content: space-between; align-items: flex-end;
@@ -67,7 +113,7 @@
     gap: 6px; pointer-events: auto;
   }
   .btn {
-    background: rgba(30, 41, 59, 0.85); color: #fff;
+    background: rgba(30, 41, 59, 0.86); color: #fff;
     border: 1px solid rgba(148, 163, 184, 0.45);
     border-radius: 14px; font-size: 18px; font-weight: 800;
     display: flex; align-items: center; justify-content: center;
@@ -89,15 +135,42 @@
 </head>
 <body>
 
-<div id="lobbyOverlay">
-  <div class="panel">
-    <h1>🌐 3D Platformer Online</h1>
-    <p class="sub">แพลตฟอร์มกระโดดขึ้นแท่น 3D • เห็นตัวละคร • เล่นออนไลน์กับเพื่อนได้</p>
+<!-- หน้าสร้าง / เข้าสู่ระบบ ID (อยู่ถาวรจนกว่าจะกดออกจาก ID เอง) -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="brand-title">Sisbaw</div>
+    <div class="brand-sub">ระบบบัญชี ID • อยู่ใน ID ไหนจะไม่เด้งออกจนกว่าจะกดออกเอง</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">เข้าสู่ระบบ ID</button>
+      <button class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">สร้าง ID ใหม่</button>
+    </div>
 
     <div class="field">
-      <label>ชื่อตัวละครของคุณ</label>
-      <input id="nickInput" maxlength="14" placeholder="เช่น Player1">
+      <label>ชื่อ ID</label>
+      <input id="idNameInput" maxlength="16" placeholder="เช่น SisbawHero">
     </div>
+    <div class="field">
+      <label>รหัสผ่าน</label>
+      <input id="idPassInput" type="password" maxlength="24" placeholder="ตั้งหรือกรอกรหัสผ่าน...">
+    </div>
+
+    <button class="auth-submit" id="authSubmitBtn" onclick="submitAuth()">เข้าสู่ระบบ ID</button>
+    <div id="authMsg"></div>
+    <div class="saved-box" id="savedIdsBox">ID ในเครื่องนี้: ยังไม่มี</div>
+  </div>
+</div>
+
+<!-- หน้าห้องเล่น -->
+<div id="lobbyOverlay">
+  <div class="panel">
+    <div class="id-bar">
+      <div>ID ปัจจุบัน: <span class="id-name" id="activeIdLabel">-</span></div>
+      <button class="logout-btn" onclick="logoutCurrentId()">ออกจาก ID</button>
+    </div>
+
+    <h1>Sisbaw Platformer</h1>
+    <p class="sub">เดินได้ • กระโดดได้ • เห็นตัวละคร • เล่นออนไลน์กับเพื่อน</p>
 
     <div class="row">
       <button class="pbtn btn-blue" id="createRoomBtn">+ สร้างห้องใหม่</button>
@@ -112,21 +185,23 @@
     </div>
 
     <div id="netStatus"></div>
-    <button class="pbtn btn-amber" id="enterSoloBtn">▶ เข้าเล่นในฉาก (ออฟไลน์ / รอเพื่อน)</button>
+    <button class="pbtn btn-amber" id="enterSoloBtn">▶ เข้าเล่นในฉาก</button>
   </div>
 </div>
 
+<!-- HUD ตอนเล่น -->
 <div id="hud">
   <div class="pill">
-    <div id="roomBadge"><b>โหมด:</b> ออฟไลน์ • ผู้เล่นในฉาก: <span id="peerCount">1</span></div>
-    <div id="stageBadge" style="margin-top:2px;color:#fbbf24;">ด่าน: จุดเริ่มต้น (กระโดดขึ้นแท่นไปถึงแท่นสีทอง!)</div>
+    <div id="roomBadge"><b>Sisbaw</b> • ผู้เล่นในฉาก: <span id="peerCount">1</span></div>
+    <div id="stageBadge" style="margin-top:2px;color:#fbbf24;">ด่าน: จุดเริ่มต้น</div>
   </div>
   <div class="hud-actions">
     <button class="small-btn" id="respawnBtn">จุดเกิด</button>
-    <button class="small-btn" id="openLobbyBtn">ห้อง/ชื่อ</button>
+    <button class="small-btn" id="openLobbyBtn">ห้อง/ID</button>
   </div>
 </div>
 
+<!-- ปุ่มควบคุม -->
 <div id="controls">
   <div class="dpad">
     <div></div>
@@ -148,14 +223,96 @@
   const errBox = document.getElementById('errBox');
   if (typeof THREE === 'undefined' || typeof Peer === 'undefined') {
     errBox.style.display = 'block';
-    errBox.innerHTML = 'โหลด Three.js หรือ PeerJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า';
+    errBox.innerHTML = 'โหลด Three.js หรือ PeerJS ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า';
     return;
   }
+
+  // ---------- ระบบ ID (ไม่ออกจนกว่าจะกดออกเอง) ----------
+  const ACCOUNTS_KEY = 'sisbaw_accounts_v1';
+  const SESSION_KEY = 'sisbaw_session_v1';
+  let authTab = 'login';
+  let currentId = null;
+
+  function loadAccounts() {
+    try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); }
+    catch (_) { return {}; }
+  }
+  function saveAccounts(obj) {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+  function renderSavedIds() {
+    const names = Object.keys(loadAccounts());
+    const box = document.getElementById('savedIdsBox');
+    if (box) box.textContent = names.length ? ('ID ที่บันทึกไว้ในเครื่อง: ' + names.join(', ')) : 'ID ในเครื่องนี้: ยังไม่มี';
+  }
+
+  window.switchAuthTab = function (tab) {
+    authTab = tab;
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('authSubmitBtn').textContent = tab === 'login' ? 'เข้าสู่ระบบ ID' : 'สร้าง ID ใหม่';
+    document.getElementById('authMsg').textContent = '';
+  };
+
+  function activateIdSession(idName, persist) {
+    currentId = idName;
+    if (persist) {
+      try { localStorage.setItem(SESSION_KEY, idName); } catch (_) {}
+    }
+    document.getElementById('activeIdLabel').textContent = idName;
+    document.getElementById('authOverlay').style.display = 'none';
+    document.getElementById('lobbyOverlay').style.display = 'flex';
+    updateLocalLabel();
+  }
+
+  window.submitAuth = function () {
+    const name = (document.getElementById('idNameInput').value || '').trim();
+    const pass = document.getElementById('idPassInput').value || '';
+    const msgEl = document.getElementById('authMsg');
+    if (!name || !pass) {
+      msgEl.textContent = 'กรุณากรอกชื่อ ID และรหัสผ่าน';
+      return;
+    }
+    const accs = loadAccounts();
+    if (authTab === 'register') {
+      if (accs[name]) {
+        msgEl.textContent = 'มี ID "' + name + '" อยู่แล้ว';
+        return;
+      }
+      accs[name] = { pass };
+      saveAccounts(accs);
+      renderSavedIds();
+      activateIdSession(name, true);
+    } else {
+      if (!accs[name]) {
+        msgEl.textContent = 'ไม่พบ ID "' + name + '" กรุณาสร้าง ID ใหม่ก่อน';
+        return;
+      }
+      if (accs[name].pass !== pass) {
+        msgEl.textContent = 'รหัสผ่านไม่ถูกต้อง';
+        return;
+      }
+      activateIdSession(name, true);
+    }
+  };
+
+  window.logoutCurrentId = function () {
+    cleanupNet();
+    currentId = null;
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('controls').style.display = 'none';
+    document.getElementById('lobbyOverlay').style.display = 'none';
+    document.getElementById('authOverlay').style.display = 'flex';
+    document.getElementById('idPassInput').value = '';
+    document.getElementById('authMsg').textContent = 'ออกจาก ID แล้ว สามารถเข้าสู่ระบบ ID ใหม่ได้';
+    renderSavedIds();
+  };
 
   // ---------- ฉาก 3D และแพลตฟอร์ม ----------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0ea5e9);
-  scene.fog = new THREE.Fog(0x0ea5e9, 40, 120);
+  scene.fog = new THREE.Fog(0x0ea5e9, 45, 130);
 
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -176,8 +333,9 @@
   scene.add(dirLight);
 
   const colliders = [];
-  let checkpointPos = new THREE.Vector3(0, 0, 6);
-  let goalBox = null;
+  const startSpawnPos = new THREE.Vector3(0, 0, 6);
+  let checkpointPos = startSpawnPos.clone();
+  let reachedCheckpoint = false;
 
   function addPlatform(x, y, z, w, h, d, colorHex, opts = {}) {
     const geo = new THREE.BoxGeometry(w, h, d);
@@ -197,25 +355,31 @@
       minX: x - w / 2, maxX: x + w / 2,
       minY: y - h / 2, maxY: y + h / 2,
       minZ: z - d / 2, maxZ: z + d / 2,
-      center: new THREE.Vector3(x, y + h / 2, z),
+      stageName: opts.stageName || null,
       isGoal: !!opts.isGoal,
       checkpoint: opts.checkpoint || null
     };
     colliders.push(box);
-    if (box.isGoal) goalBox = box;
     return box;
   }
 
-  // พื้นใหญ่จุดเริ่มและแท่นแพลตฟอร์มไล่ระดับ
-  addPlatform(0, -1, 4, 24, 2, 22, 0x22c55e);
-  addPlatform(0, 0.6, -9, 6, 1, 6, 0xf59e0b);
-  addPlatform(4.5, 1.8, -15, 5.5, 1, 5.5, 0x3b82f6);
-  addPlatform(0, 3.0, -21, 5.5, 1, 5.5, 0xa855f7);
-  addPlatform(-4.5, 4.2, -27, 5.5, 1, 5.5, 0xec4899, { checkpoint: new THREE.Vector3(-4.5, 4.7, -27) });
-  addPlatform(0, 5.4, -34, 6, 1, 6, 0x14b8a6);
-  addPlatform(0, 6.8, -42, 8, 1.2, 8, 0xfacc15, { emissive: 0xf59e0b, isGoal: true });
+  // พื้นใหญ่จุดเริ่มและแท่นแพลตฟอร์ม
+  addPlatform(0, -1, 4, 24, 2, 22, 0x22c55e, { stageName: 'ด่าน: จุดเริ่มต้น' });
+  addPlatform(0, 0.6, -9, 6, 1, 6, 0xf59e0b, { stageName: 'ด่าน: แท่นกระโดด 1' });
+  addPlatform(4.5, 1.8, -15, 5.5, 1, 5.5, 0x3b82f6, { stageName: 'ด่าน: แท่นกระโดด 2' });
+  addPlatform(0, 3.0, -21, 5.5, 1, 5.5, 0xa855f7, { stageName: 'ด่าน: แท่นกระโดด 3' });
+  addPlatform(-4.5, 4.2, -27, 5.5, 1, 5.5, 0xec4899, {
+    stageName: 'ด่าน: จุดเช็กพอยต์กลางด่าน!',
+    checkpoint: new THREE.Vector3(-4.5, 4.7, -27)
+  });
+  addPlatform(0, 5.4, -34, 6, 1, 6, 0x14b8a6, { stageName: 'ด่าน: ทางขึ้นเส้นชัย' });
+  addPlatform(0, 6.8, -42, 8, 1.2, 8, 0xfacc15, {
+    emissive: 0xf59e0b,
+    stageName: '🏆 ถึงแท่นสีทองเส้นชัยแล้ว!',
+    isGoal: true
+  });
 
-  // ---------- สร้างตัวละครบล็อกพร้อมป้ายชื่อ ----------
+  // ---------- ตัวละครบล็อกและป้ายชื่อ ----------
   const PALETTE = [0x2563eb, 0xef4444, 0x10b981, 0xf97316, 0x8b5cf6, 0x06b6d4];
   function colorFromId(str) {
     let h = 0;
@@ -228,7 +392,7 @@
     canvas.width = 256;
     canvas.height = 64;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
     ctx.beginPath();
     ctx.roundRect(12, 10, 232, 44, 14);
     ctx.fill();
@@ -236,7 +400,7 @@
     ctx.fillStyle = '#f8fafc';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text || 'Player', 128, 33);
+    ctx.fillText(text || 'Sisbaw', 128, 33);
 
     const tex = new THREE.CanvasTexture(canvas);
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
@@ -301,9 +465,7 @@
     rightLegPivot.add(rightLeg);
     group.add(rightLegPivot);
 
-    const label = makeNameSprite(nameText);
-    group.add(label);
-
+    group.add(makeNameSprite(nameText));
     scene.add(group);
     return {
       group, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot,
@@ -313,26 +475,30 @@
     };
   }
 
-  let myName = 'Player1';
-  const myChar = createBlockCharacter(myName, 0x2563eb);
-  const remoteChars = new Map(); // peerId -> { char, data }
+  const myChar = createBlockCharacter('Sisbaw', 0x2563eb);
+  const remoteChars = new Map();
 
   function updateLocalLabel() {
+    const labelName = currentId || 'Sisbaw';
     const old = myChar.group.children.find(c => c.isSprite);
     if (old) myChar.group.remove(old);
-    myChar.group.add(makeNameSprite(myName));
+    myChar.group.add(makeNameSprite(labelName));
   }
 
   // ---------- ระบบออนไลน์ PeerJS ----------
   let peer = null;
   let isHost = false;
-  let roomCode = '';
-  const hostConns = new Map(); // peerId -> DataConnection
+  let roomLabelText = 'Sisbaw • ออฟไลน์';
+  const hostConns = new Map();
   let clientConn = null;
   const netStatus = document.getElementById('netStatus');
   const roomBadge = document.getElementById('roomBadge');
-  const peerCountEl = document.getElementById('peerCount');
   const stageBadge = document.getElementById('stageBadge');
+
+  function updateHudRoomDisplay() {
+    const count = 1 + remoteChars.size;
+    roomBadge.innerHTML = `<b>${roomLabelText}</b> • ผู้เล่นในฉาก: <span id="peerCount">${count}</span>`;
+  }
 
   function cleanupNet() {
     hostConns.forEach(c => { try { c.close(); } catch (_) {} });
@@ -342,12 +508,8 @@
     remoteChars.forEach(entry => scene.remove(entry.char.group));
     remoteChars.clear();
     isHost = false;
-    roomCode = '';
-    updatePeerCount();
-  }
-
-  function updatePeerCount() {
-    peerCountEl.textContent = String(1 + remoteChars.size);
+    roomLabelText = 'Sisbaw • ออฟไลน์';
+    updateHudRoomDisplay();
   }
 
   function broadcastFromHost(payload, excludePeerId = null) {
@@ -365,7 +527,7 @@
       const ch = createBlockCharacter(msg.name || 'Player', colorFromId(msg.id));
       entry = { char: ch, moving: false, grounded: true };
       remoteChars.set(msg.id, entry);
-      updatePeerCount();
+      updateHudRoomDisplay();
     }
     entry.char.targetPos = new THREE.Vector3(msg.x, msg.y, msg.z);
     entry.char.targetYaw = msg.rotY || 0;
@@ -378,13 +540,13 @@
     if (entry) {
       scene.remove(entry.char.group);
       remoteChars.delete(id);
-      updatePeerCount();
+      updateHudRoomDisplay();
     }
   }
 
   function attachHostSocket(conn) {
     hostConns.set(conn.peer, conn);
-    updatePeerCount();
+    updateHudRoomDisplay();
     conn.on('data', (raw) => {
       if (!raw || raw.type !== 'state') return;
       const packet = { ...raw, id: conn.peer };
@@ -398,24 +560,26 @@
     });
   }
 
-  function openGameView(modeLabel) {
-    myName = (document.getElementById('nickInput').value || '').trim() || 'Player1';
+  function openGameView(label) {
+    if (!currentId) return;
+    roomLabelText = label;
     updateLocalLabel();
     document.getElementById('lobbyOverlay').style.display = 'none';
     document.getElementById('hud').style.display = 'flex';
     document.getElementById('controls').style.display = 'flex';
-    roomBadge.innerHTML = `<b>${modeLabel}</b> • ผู้เล่นในฉาก: <span id="peerCount">${1 + remoteChars.size}</span>`;
+    updateHudRoomDisplay();
   }
 
   document.getElementById('createRoomBtn').addEventListener('click', () => {
+    if (!currentId) return;
     cleanupNet();
     isHost = true;
-    roomCode = [...Array(5)].map(() => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
-    netStatus.textContent = 'กำลังสร้างห้อง ' + roomCode + '...';
-    peer = new Peer('plat3d-' + roomCode);
+    const code = [...Array(5)].map(() => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+    netStatus.textContent = 'กำลังสร้างห้อง ' + code + '...';
+    peer = new Peer('sisbaw-' + code);
     peer.on('open', () => {
-      netStatus.textContent = 'สร้างห้องสำเร็จ! รหัสห้อง: ' + roomCode;
-      openGameView('ห้อง ' + roomCode + ' (หัวห้อง)');
+      netStatus.textContent = 'สร้างห้องสำเร็จ! รหัสห้อง: ' + code;
+      openGameView('ห้อง ' + code + ' (หัวห้อง)');
     });
     peer.on('connection', (conn) => {
       attachHostSocket(conn);
@@ -426,15 +590,15 @@
   });
 
   document.getElementById('joinRoomBtn').addEventListener('click', () => {
+    if (!currentId) return;
     const code = (document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
     if (!code) { netStatus.textContent = 'กรุณาใส่รหัสห้อง 5 ตัว'; return; }
     cleanupNet();
     isHost = false;
-    roomCode = code;
     netStatus.textContent = 'กำลังเชื่อมต่อห้อง ' + code + '...';
     peer = new Peer();
     peer.on('open', () => {
-      clientConn = peer.connect('plat3d-' + code, { reliable: true });
+      clientConn = peer.connect('sisbaw-' + code, { reliable: true });
       clientConn.on('open', () => {
         openGameView('ห้อง ' + code);
       });
@@ -453,16 +617,18 @@
   });
 
   document.getElementById('enterSoloBtn').addEventListener('click', () => {
+    if (!currentId) return;
     cleanupNet();
-    openGameView('ออฟไลน์');
+    openGameView('Sisbaw • ออฟไลน์');
   });
 
   document.getElementById('openLobbyBtn').addEventListener('click', () => {
+    if (!currentId) return;
     document.getElementById('lobbyOverlay').style.display = 'flex';
   });
 
-  // ---------- การควบคุมเดิน กระโดด และมุมกล้อง ----------
-  const playerPos = new THREE.Vector3(0, 0, 6);
+  // ---------- การควบคุม เดิน กระโดด และกล้อง ----------
+  const playerPos = startSpawnPos.clone();
   let velY = 0;
   let onGround = false;
   let yaw = 0;
@@ -629,10 +795,12 @@
 
         if (box.checkpoint) {
           checkpointPos.copy(box.checkpoint);
-          stageBadge.textContent = 'ด่าน: ถึงจุดเช็กพอยต์กลางด่านแล้ว!';
+          reachedCheckpoint = true;
         }
-        if (box.isGoal) {
-          stageBadge.textContent = '🏆 ถึงแท่นสีทองเส้นชัยแล้ว! เยี่ยมมาก';
+        if (box.stageName) {
+          stageBadge.textContent = box.stageName;
+        } else if (reachedCheckpoint) {
+          stageBadge.textContent = 'ด่าน: โซนหลังเช็กพอยต์';
         }
       }
     }
@@ -644,7 +812,6 @@
     myChar.group.position.copy(playerPos);
     animateLimbs(myChar, isMoving, onGround, dt);
 
-    // อัปเดตผู้เล่นคนอื่นในห้องแบบนุ่มนวล
     remoteChars.forEach((entry) => {
       if (entry.char.targetPos) {
         entry.char.group.position.lerp(entry.char.targetPos, Math.min(1, dt * 14));
@@ -653,13 +820,12 @@
       animateLimbs(entry.char, entry.moving, entry.grounded, dt);
     });
 
-    // ส่งพิกัดตัวเองทุก ~65ms
     if (now - lastNetSend > 65) {
       lastNetSend = now;
       const stateMsg = {
         type: 'state',
         id: peer && peer.id ? peer.id : 'local',
-        name: myName,
+        name: currentId || 'Sisbaw',
         x: Number(playerPos.x.toFixed(2)),
         y: Number(playerPos.y.toFixed(2)),
         z: Number(playerPos.z.toFixed(2)),
@@ -674,7 +840,6 @@
       }
     }
 
-    // กล้องมุมมองบุคคลที่สาม
     const dist = 9.5;
     const camX = playerPos.x + Math.sin(yaw) * Math.cos(pitch) * dist;
     const camY = playerPos.y + 2.0 + Math.sin(pitch) * dist;
@@ -690,6 +855,15 @@
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
+
+  // โหลด ID ที่ค้างอยู่ทันที ถ้ามี ID ค้างอยู่จะเข้า ID นั้นให้อัตโนมัติและไม่ออกจนกว่าจะกดปุ่ม "ออกจาก ID"
+  renderSavedIds();
+  let savedSession = null;
+  try { savedSession = localStorage.getItem(SESSION_KEY); } catch (_) {}
+  const existingAccs = loadAccounts();
+  if (savedSession && existingAccs[savedSession]) {
+    activateIdSession(savedSession, false);
+  }
 
   requestAnimationFrame(animate);
 })();
