@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>3D Platformer Online</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #0f172a; font-family: system-ui, sans-serif;
+    touch-action: none;
+  }
+  #lobbyOverlay {
+    position: fixed; inset: 0; z-index: 25;
+    background: rgba(2, 6, 23, 0.92); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .panel {
+    width: 100%; max-width: 400px; background: #0f172a;
+    border: 1px solid #334155; border-radius: 20px; padding: 18px;
+    color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .panel h1 { margin: 0 0 4px; font-size: 20px; color: #38bdf8; }
+  .panel p.sub { margin: 0 0 14px; font-size: 12px; color: #94a3b8; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+  .field input {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid #475569; background: #020617; color: #fff; font-size: 14px;
+  }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .pbtn {
+    flex: 1; padding: 10px 12px; border-radius: 12px; border: none;
+    font-weight: 800; font-size: 13px; cursor: pointer; color: #fff;
+  }
+  .btn-blue { background: #2563eb; }
+  .btn-green { background: #059669; }
+  .btn-amber { background: #d97706; color: #090d16; width: 100%; margin-top: 12px; padding: 12px; }
+  #netStatus { margin-top: 10px; font-size: 12px; color: #fbbf24; min-height: 18px; text-align: center; }
+
+  #hud {
+    position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
+    display: none; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; gap: 8px;
+  }
+  .pill {
+    background: rgba(15, 23, 42, 0.82); color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 8px 11px; border-radius: 12px; font-size: 11px;
+    backdrop-filter: blur(6px);
+  }
+  .hud-actions { display: flex; gap: 6px; pointer-events: auto; }
+  .small-btn {
+    background: rgba(30, 41, 59, 0.9); color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  #controls {
+    position: fixed; bottom: 18px; left: 16px; right: 16px; z-index: 10;
+    display: none; justify-content: space-between; align-items: flex-end;
+    pointer-events: none;
+  }
+  .dpad {
+    display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 54px);
+    gap: 6px; pointer-events: auto;
+  }
+  .btn {
+    background: rgba(30, 41, 59, 0.85); color: #fff;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    border-radius: 14px; font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn:active { background: rgba(37, 99, 235, 0.92); }
+  #jumpBtn {
+    width: 84px; height: 84px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.9); color: #052e16;
+    font-size: 15px; font-weight: 900; pointer-events: auto;
+    border: 2px solid rgba(167, 243, 208, 0.75);
+  }
+  #jumpBtn:active { background: rgba(52, 211, 153, 1); }
+
+  #errBox {
+    display: none; position: fixed; inset: 0; z-index: 40;
+    background: #0f172a; color: #fca5a5; padding: 24px; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div id="lobbyOverlay">
+  <div class="panel">
+    <h1>🌐 3D Platformer Online</h1>
+    <p class="sub">แพลตฟอร์มกระโดดขึ้นแท่น 3D • เห็นตัวละคร • เล่นออนไลน์กับเพื่อนได้</p>
+
+    <div class="field">
+      <label>ชื่อตัวละครของคุณ</label>
+      <input id="nickInput" maxlength="14" placeholder="เช่น Player1">
+    </div>
+
+    <div class="row">
+      <button class="pbtn btn-blue" id="createRoomBtn">+ สร้างห้องใหม่</button>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+      <label>รหัสห้องเพื่อน (5 ตัวอักษร)</label>
+      <div class="row" style="margin-top:0;">
+        <input id="joinCodeInput" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;">
+        <button class="pbtn btn-green" id="joinRoomBtn" style="flex:0 0 96px;">เข้าห้อง</button>
+      </div>
+    </div>
+
+    <div id="netStatus"></div>
+    <button class="pbtn btn-amber" id="enterSoloBtn">▶ เข้าเล่นในฉาก (ออฟไลน์ / รอเพื่อน)</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="pill">
+    <div id="roomBadge"><b>โหมด:</b> ออฟไลน์ • ผู้เล่นในฉาก: <span id="peerCount">1</span></div>
+    <div id="stageBadge" style="margin-top:2px;color:#fbbf24;">ด่าน: จุดเริ่มต้น (กระโดดขึ้นแท่นไปถึงแท่นสีทอง!)</div>
+  </div>
+  <div class="hud-actions">
+    <button class="small-btn" id="respawnBtn">จุดเกิด</button>
+    <button class="small-btn" id="openLobbyBtn">ห้อง/ชื่อ</button>
+  </div>
+</div>
+
+<div id="controls">
+  <div class="dpad">
+    <div></div>
+    <button class="btn" id="btnUp">▲</button>
+    <div></div>
+    <button class="btn" id="btnLeft">◀</button>
+    <button class="btn" id="btnDown">▼</button>
+    <button class="btn" id="btnRight">▶</button>
+  </div>
+  <button id="jumpBtn">กระโดด</button>
+</div>
+
+<div id="errBox"></div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function () {
+  const errBox = document.getElementById('errBox');
+  if (typeof THREE === 'undefined' || typeof Peer === 'undefined') {
+    errBox.style.display = 'block';
+    errBox.innerHTML = 'โหลด Three.js หรือ PeerJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า';
+    return;
+  }
+
+  // ---------- ฉาก 3D และแพลตฟอร์ม ----------
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0ea5e9);
+  scene.fog = new THREE.Fog(0x0ea5e9, 40, 120);
+
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  document.body.appendChild(renderer.domElement);
+
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.05);
+  hemiLight.position.set(0, 40, 0);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+  dirLight.position.set(16, 28, 14);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  scene.add(dirLight);
+
+  const colliders = [];
+  let checkpointPos = new THREE.Vector3(0, 0, 6);
+  let goalBox = null;
+
+  function addPlatform(x, y, z, w, h, d, colorHex, opts = {}) {
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const mat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      roughness: 0.65,
+      emissive: opts.emissive || 0x000000,
+      emissiveIntensity: opts.emissive ? 0.25 : 0
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.receiveShadow = true;
+    mesh.castShadow = true;
+    scene.add(mesh);
+
+    const box = {
+      minX: x - w / 2, maxX: x + w / 2,
+      minY: y - h / 2, maxY: y + h / 2,
+      minZ: z - d / 2, maxZ: z + d / 2,
+      center: new THREE.Vector3(x, y + h / 2, z),
+      isGoal: !!opts.isGoal,
+      checkpoint: opts.checkpoint || null
+    };
+    colliders.push(box);
+    if (box.isGoal) goalBox = box;
+    return box;
+  }
+
+  // พื้นใหญ่จุดเริ่มและแท่นแพลตฟอร์มไล่ระดับ
+  addPlatform(0, -1, 4, 24, 2, 22, 0x22c55e);
+  addPlatform(0, 0.6, -9, 6, 1, 6, 0xf59e0b);
+  addPlatform(4.5, 1.8, -15, 5.5, 1, 5.5, 0x3b82f6);
+  addPlatform(0, 3.0, -21, 5.5, 1, 5.5, 0xa855f7);
+  addPlatform(-4.5, 4.2, -27, 5.5, 1, 5.5, 0xec4899, { checkpoint: new THREE.Vector3(-4.5, 4.7, -27) });
+  addPlatform(0, 5.4, -34, 6, 1, 6, 0x14b8a6);
+  addPlatform(0, 6.8, -42, 8, 1.2, 8, 0xfacc15, { emissive: 0xf59e0b, isGoal: true });
+
+  // ---------- สร้างตัวละครบล็อกพร้อมป้ายชื่อ ----------
+  const PALETTE = [0x2563eb, 0xef4444, 0x10b981, 0xf97316, 0x8b5cf6, 0x06b6d4];
+  function colorFromId(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    return PALETTE[h % PALETTE.length];
+  }
+
+  function makeNameSprite(text) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.beginPath();
+    ctx.roundRect(12, 10, 232, 44, 14);
+    ctx.fill();
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text || 'Player', 128, 33);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(2.4, 0.6, 1);
+    sp.position.set(0, 3.25, 0);
+    return sp;
+  }
+
+  function createBlockCharacter(nameText, shirtHex) {
+    const group = new THREE.Group();
+    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtHex });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde047 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 0.55), shirtMat);
+    torso.position.y = 1.45;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.85), skinMat);
+    head.position.y = 2.45;
+    head.castShadow = true;
+    group.add(head);
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.06), eyeMat);
+    eyeL.position.set(-0.2, 2.5, 0.44);
+    const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.06), eyeMat);
+    eyeR.position.set(0.2, 2.5, 0.44);
+    group.add(eyeL, eyeR);
+
+    const leftArmPivot = new THREE.Group();
+    leftArmPivot.position.set(-0.72, 1.9, 0);
+    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.0, 0.45), skinMat);
+    leftArm.position.y = -0.4;
+    leftArm.castShadow = true;
+    leftArmPivot.add(leftArm);
+    group.add(leftArmPivot);
+
+    const rightArmPivot = new THREE.Group();
+    rightArmPivot.position.set(0.72, 1.9, 0);
+    const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.0, 0.45), skinMat);
+    rightArm.position.y = -0.4;
+    rightArm.castShadow = true;
+    rightArmPivot.add(rightArm);
+    group.add(rightArmPivot);
+
+    const leftLegPivot = new THREE.Group();
+    leftLegPivot.position.set(-0.26, 0.9, 0);
+    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.9, 0.5), pantsMat);
+    leftLeg.position.y = -0.45;
+    leftLeg.castShadow = true;
+    leftLegPivot.add(leftLeg);
+    group.add(leftLegPivot);
+
+    const rightLegPivot = new THREE.Group();
+    rightLegPivot.position.set(0.26, 0.9, 0);
+    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.9, 0.5), pantsMat);
+    rightLeg.position.y = -0.45;
+    rightLeg.castShadow = true;
+    rightLegPivot.add(rightLeg);
+    group.add(rightLegPivot);
+
+    const label = makeNameSprite(nameText);
+    group.add(label);
+
+    scene.add(group);
+    return {
+      group, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot,
+      walkCycle: 0,
+      targetPos: null,
+      targetYaw: 0
+    };
+  }
+
+  let myName = 'Player1';
+  const myChar = createBlockCharacter(myName, 0x2563eb);
+  const remoteChars = new Map(); // peerId -> { char, data }
+
+  function updateLocalLabel() {
+    const old = myChar.group.children.find(c => c.isSprite);
+    if (old) myChar.group.remove(old);
+    myChar.group.add(makeNameSprite(myName));
+  }
+
+  // ---------- ระบบออนไลน์ PeerJS ----------
+  let peer = null;
+  let isHost = false;
+  let roomCode = '';
+  const hostConns = new Map(); // peerId -> DataConnection
+  let clientConn = null;
+  const netStatus = document.getElementById('netStatus');
+  const roomBadge = document.getElementById('roomBadge');
+  const peerCountEl = document.getElementById('peerCount');
+  const stageBadge = document.getElementById('stageBadge');
+
+  function cleanupNet() {
+    hostConns.forEach(c => { try { c.close(); } catch (_) {} });
+    hostConns.clear();
+    if (clientConn) { try { clientConn.close(); } catch (_) {} clientConn = null; }
+    if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+    remoteChars.forEach(entry => scene.remove(entry.char.group));
+    remoteChars.clear();
+    isHost = false;
+    roomCode = '';
+    updatePeerCount();
+  }
+
+  function updatePeerCount() {
+    peerCountEl.textContent = String(1 + remoteChars.size);
+  }
+
+  function broadcastFromHost(payload, excludePeerId = null) {
+    hostConns.forEach((c, pid) => {
+      if (pid !== excludePeerId && c.open) {
+        try { c.send(payload); } catch (_) {}
+      }
+    });
+  }
+
+  function applyRemoteState(msg) {
+    if (!msg || !msg.id || msg.id === (peer && peer.id)) return;
+    let entry = remoteChars.get(msg.id);
+    if (!entry) {
+      const ch = createBlockCharacter(msg.name || 'Player', colorFromId(msg.id));
+      entry = { char: ch, moving: false, grounded: true };
+      remoteChars.set(msg.id, entry);
+      updatePeerCount();
+    }
+    entry.char.targetPos = new THREE.Vector3(msg.x, msg.y, msg.z);
+    entry.char.targetYaw = msg.rotY || 0;
+    entry.moving = !!msg.moving;
+    entry.grounded = msg.grounded !== false;
+  }
+
+  function removeRemotePlayer(id) {
+    const entry = remoteChars.get(id);
+    if (entry) {
+      scene.remove(entry.char.group);
+      remoteChars.delete(id);
+      updatePeerCount();
+    }
+  }
+
+  function attachHostSocket(conn) {
+    hostConns.set(conn.peer, conn);
+    updatePeerCount();
+    conn.on('data', (raw) => {
+      if (!raw || raw.type !== 'state') return;
+      const packet = { ...raw, id: conn.peer };
+      applyRemoteState(packet);
+      broadcastFromHost(packet, conn.peer);
+    });
+    conn.on('close', () => {
+      hostConns.delete(conn.peer);
+      removeRemotePlayer(conn.peer);
+      broadcastFromHost({ type: 'leave', id: conn.peer });
+    });
+  }
+
+  function openGameView(modeLabel) {
+    myName = (document.getElementById('nickInput').value || '').trim() || 'Player1';
+    updateLocalLabel();
+    document.getElementById('lobbyOverlay').style.display = 'none';
+    document.getElementById('hud').style.display = 'flex';
+    document.getElementById('controls').style.display = 'flex';
+    roomBadge.innerHTML = `<b>${modeLabel}</b> • ผู้เล่นในฉาก: <span id="peerCount">${1 + remoteChars.size}</span>`;
+  }
+
+  document.getElementById('createRoomBtn').addEventListener('click', () => {
+    cleanupNet();
+    isHost = true;
+    roomCode = [...Array(5)].map(() => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+    netStatus.textContent = 'กำลังสร้างห้อง ' + roomCode + '...';
+    peer = new Peer('plat3d-' + roomCode);
+    peer.on('open', () => {
+      netStatus.textContent = 'สร้างห้องสำเร็จ! รหัสห้อง: ' + roomCode;
+      openGameView('ห้อง ' + roomCode + ' (หัวห้อง)');
+    });
+    peer.on('connection', (conn) => {
+      attachHostSocket(conn);
+    });
+    peer.on('error', (err) => {
+      netStatus.textContent = 'สร้างห้องไม่ได้: ' + (err && err.type ? err.type : 'error');
+    });
+  });
+
+  document.getElementById('joinRoomBtn').addEventListener('click', () => {
+    const code = (document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
+    if (!code) { netStatus.textContent = 'กรุณาใส่รหัสห้อง 5 ตัว'; return; }
+    cleanupNet();
+    isHost = false;
+    roomCode = code;
+    netStatus.textContent = 'กำลังเชื่อมต่อห้อง ' + code + '...';
+    peer = new Peer();
+    peer.on('open', () => {
+      clientConn = peer.connect('plat3d-' + code, { reliable: true });
+      clientConn.on('open', () => {
+        openGameView('ห้อง ' + code);
+      });
+      clientConn.on('data', (raw) => {
+        if (!raw) return;
+        if (raw.type === 'state') applyRemoteState(raw);
+        else if (raw.type === 'leave') removeRemotePlayer(raw.id);
+      });
+      clientConn.on('close', () => {
+        stageBadge.textContent = 'การเชื่อมต่อห้องหลุด';
+      });
+    });
+    peer.on('error', (err) => {
+      netStatus.textContent = 'เข้าห้องไม่ได้: ' + (err && err.type ? err.type : 'error');
+    });
+  });
+
+  document.getElementById('enterSoloBtn').addEventListener('click', () => {
+    cleanupNet();
+    openGameView('ออฟไลน์');
+  });
+
+  document.getElementById('openLobbyBtn').addEventListener('click', () => {
+    document.getElementById('lobbyOverlay').style.display = 'flex';
+  });
+
+  // ---------- การควบคุมเดิน กระโดด และมุมกล้อง ----------
+  const playerPos = new THREE.Vector3(0, 0, 6);
+  let velY = 0;
+  let onGround = false;
+  let yaw = 0;
+  let pitch = 0.35;
+
+  const keys = { up: false, down: false, left: false, right: false };
+  const halfW = 0.45, halfD = 0.35;
+  const moveSpeed = 7.8;
+  const jumpSpeed = 11.8;
+  const gravity = 28.0;
+
+  function respawnPlayer() {
+    playerPos.copy(checkpointPos);
+    velY = 0;
+    onGround = false;
+  }
+  document.getElementById('respawnBtn').addEventListener('click', respawnPlayer);
+
+  function triggerJump() {
+    if (onGround) {
+      velY = jumpSpeed;
+      onGround = false;
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = true;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+    if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+  });
+
+  function bindHold(id, prop) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[prop] = true; });
+    el.addEventListener('pointerup', () => { keys[prop] = false; });
+    el.addEventListener('pointerleave', () => { keys[prop] = false; });
+    el.addEventListener('pointercancel', () => { keys[prop] = false; });
+  }
+  bindHold('btnUp', 'up');
+  bindHold('btnDown', 'down');
+  bindHold('btnLeft', 'left');
+  bindHold('btnRight', 'right');
+  document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    triggerJump();
+  });
+
+  let dragId = null, lastX = 0, lastY = 0;
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (dragId === null) {
+      dragId = e.pointerId;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== dragId) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    yaw -= dx * 0.007;
+    pitch = Math.max(0.08, Math.min(1.15, pitch + dy * 0.006));
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (e.pointerId === dragId) dragId = null;
+  });
+
+  function resolveHorizontal(axis) {
+    for (const box of colliders) {
+      const overlapY = playerPos.y + 2.2 > box.minY && playerPos.y < box.maxY;
+      const overlapX = playerPos.x + halfW > box.minX && playerPos.x - halfW < box.maxX;
+      const overlapZ = playerPos.z + halfD > box.minZ && playerPos.z - halfD < box.maxZ;
+      if (!overlapY || !overlapX || !overlapZ) continue;
+
+      if (axis === 'x') {
+        if (playerPos.x < (box.minX + box.maxX) / 2) playerPos.x = box.minX - halfW;
+        else playerPos.x = box.maxX + halfW;
+      } else {
+        if (playerPos.z < (box.minZ + box.maxZ) / 2) playerPos.z = box.minZ - halfD;
+        else playerPos.z = box.maxZ + halfD;
+      }
+    }
+  }
+
+  function animateLimbs(ch, moving, grounded, dt) {
+    if (!grounded) {
+      ch.leftLegPivot.rotation.x = -0.45;
+      ch.rightLegPivot.rotation.x = 0.35;
+      ch.leftArmPivot.rotation.x = 0.6;
+      ch.rightArmPivot.rotation.x = 0.6;
+    } else if (moving) {
+      ch.walkCycle += dt * 11;
+      const swing = Math.sin(ch.walkCycle) * 0.65;
+      ch.leftLegPivot.rotation.x = swing;
+      ch.rightLegPivot.rotation.x = -swing;
+      ch.leftArmPivot.rotation.x = -swing * 0.8;
+      ch.rightArmPivot.rotation.x = swing * 0.8;
+    } else {
+      ch.leftLegPivot.rotation.x *= 0.8;
+      ch.rightLegPivot.rotation.x *= 0.8;
+      ch.leftArmPivot.rotation.x *= 0.8;
+      ch.rightArmPivot.rotation.x *= 0.8;
+    }
+  }
+
+  let prevTime = performance.now();
+  let lastNetSend = 0;
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    const forwardX = -Math.sin(yaw);
+    const forwardZ = -Math.cos(yaw);
+    const rightX = Math.cos(yaw);
+    const rightZ = -Math.sin(yaw);
+
+    let wishX = 0, wishZ = 0;
+    if (keys.up) { wishX += forwardX; wishZ += forwardZ; }
+    if (keys.down) { wishX -= forwardX; wishZ -= forwardZ; }
+    if (keys.right) { wishX += rightX; wishZ += rightZ; }
+    if (keys.left) { wishX -= rightX; wishZ -= rightZ; }
+
+    const len = Math.hypot(wishX, wishZ);
+    const isMoving = len > 0.001;
+    if (isMoving) {
+      wishX /= len;
+      wishZ /= len;
+      playerPos.x += wishX * moveSpeed * dt;
+      resolveHorizontal('x');
+      playerPos.z += wishZ * moveSpeed * dt;
+      resolveHorizontal('z');
+
+      myChar.group.rotation.y = Math.atan2(wishX, wishZ);
+    }
+
+    const prevY = playerPos.y;
+    velY -= gravity * dt;
+    playerPos.y += velY * dt;
+    onGround = false;
+
+    for (const box of colliders) {
+      const withinXZ =
+        playerPos.x + halfW > box.minX && playerPos.x - halfW < box.maxX &&
+        playerPos.z + halfD > box.minZ && playerPos.z - halfD < box.maxZ;
+      if (withinXZ && velY <= 0 && prevY >= box.maxY - 0.15 && playerPos.y <= box.maxY) {
+        playerPos.y = box.maxY;
+        velY = 0;
+        onGround = true;
+
+        if (box.checkpoint) {
+          checkpointPos.copy(box.checkpoint);
+          stageBadge.textContent = 'ด่าน: ถึงจุดเช็กพอยต์กลางด่านแล้ว!';
+        }
+        if (box.isGoal) {
+          stageBadge.textContent = '🏆 ถึงแท่นสีทองเส้นชัยแล้ว! เยี่ยมมาก';
+        }
+      }
+    }
+
+    if (playerPos.y < -16) {
+      respawnPlayer();
+    }
+
+    myChar.group.position.copy(playerPos);
+    animateLimbs(myChar, isMoving, onGround, dt);
+
+    // อัปเดตผู้เล่นคนอื่นในห้องแบบนุ่มนวล
+    remoteChars.forEach((entry) => {
+      if (entry.char.targetPos) {
+        entry.char.group.position.lerp(entry.char.targetPos, Math.min(1, dt * 14));
+      }
+      entry.char.group.rotation.y = entry.char.targetYaw;
+      animateLimbs(entry.char, entry.moving, entry.grounded, dt);
+    });
+
+    // ส่งพิกัดตัวเองทุก ~65ms
+    if (now - lastNetSend > 65) {
+      lastNetSend = now;
+      const stateMsg = {
+        type: 'state',
+        id: peer && peer.id ? peer.id : 'local',
+        name: myName,
+        x: Number(playerPos.x.toFixed(2)),
+        y: Number(playerPos.y.toFixed(2)),
+        z: Number(playerPos.z.toFixed(2)),
+        rotY: Number(myChar.group.rotation.y.toFixed(2)),
+        moving: isMoving,
+        grounded: onGround
+      };
+      if (isHost) {
+        broadcastFromHost(stateMsg);
+      } else if (clientConn && clientConn.open) {
+        try { clientConn.send(stateMsg); } catch (_) {}
+      }
+    }
+
+    // กล้องมุมมองบุคคลที่สาม
+    const dist = 9.5;
+    const camX = playerPos.x + Math.sin(yaw) * Math.cos(pitch) * dist;
+    const camY = playerPos.y + 2.0 + Math.sin(pitch) * dist;
+    const camZ = playerPos.z + Math.cos(yaw) * Math.cos(pitch) * dist;
+    camera.position.set(camX, camY, camZ);
+    camera.lookAt(playerPos.x, playerPos.y + 1.6, playerPos.z);
+
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
