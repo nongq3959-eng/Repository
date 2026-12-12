@@ -167,7 +167,7 @@
   ];
   const TITLES=[
     {id:'z100',name:'นักล่าซอมบี้ร้อยศพ',desc:'ฆ่าซอมบี้สะสม 100 ตัว',check:()=>S.totalZKills>=100,prog:()=>`${Math.min(S.totalZKills,100)}/100 ตัว`},
-    {id:'surv100',name:'นักเอาชีวิตรอด',desc:'เอาตัวรอดถึงเวฟ 100',check:()=>S.maxWave>=100,prog:()=>`เวฟสูงสุด ${Math.min(S.maxWave,100)}/100`}
+    {id:'surv100',name:'นักเอาชีวิตรอด',desc:'เอาตัวรอดถึงเวฟ 100 (ใส่แล้วดาบเป็นสีทองชาร์จ +0.5)',check:()=>S.maxWave>=100,prog:()=>`เวฟสูงสุด ${Math.min(S.maxWave,100)}/100`}
   ];
   const getTitleName=id=>{const t=TITLES.find(x=>x.id===id);return t?t.name:'';};
 
@@ -254,7 +254,7 @@
         S.outfit.title=isEq?'':tObj.id;
         persistAccData();
         applyChar(me,S.id||'Sisbaw',S.outfit);
-        refWard();
+        syncWeapons();refHud();refWard();
       };
       card.append(meta,act);itemList.appendChild(card);
     });
@@ -361,7 +361,7 @@
     S.inv=Array.isArray(acc.inv)?[...acc.inv]:[];
     S.totalZKills=Number(acc.totalZKills||0);
     S.maxWave=Math.max(1,Number(acc.maxWave||1));
-    if(save)wS(SK,n);idLbl.textContent=n;authOv.style.display='none';lobbyOv.style.display='flex';refWard();applyChar(me,S.id,S.outfit);
+    if(save)wS(SK,n);idLbl.textContent=n;authOv.style.display='none';lobbyOv.style.display='flex';refWard();applyChar(me,S.id,S.outfit);syncWeapons();
   }
   window.asGuest=()=>{cleanNet();S.guest=true;S.id='ผู้เยี่ยมชม';S.outfit=randO();S.inv=[];S.totalZKills=0;S.maxWave=1;cS(SK);idLbl.textContent='ผู้เยี่ยมชม';authOv.style.display='none';refWard();applyChar(me,'ผู้เยี่ยมชม',S.outfit);enterGame('สาธารณะ (ที่เดียว)',false);};
   window.doAuth=()=>{const n=inName.value.trim(),p=inPass.value;if(!n||!p)return void(msg.textContent='กรอกชื่อ ID และรหัสผ่าน');const a=loadA();if(S.tab==='register'){if(a[n])return void(msg.textContent='มี ID นี้แล้ว');a[n]={pass:p,outfit:defO(),inv:[],totalZKills:0,maxWave:1};saveA(a);showSaved();setSes(n,true);}else{if(!a[n])return void(msg.textContent='ไม่พบ ID นี้');if(a[n].pass!==p)return void(msg.textContent='รหัสผ่านผิด');setSes(n,true);}};
@@ -376,9 +376,13 @@
   const grp=new THREE.Group(),zGrp=new THREE.Group(),dropGrp=new THREE.Group(),bGrp=new THREE.Group();sc.add(grp,zGrp,dropGrp,bGrp);
   const cols3=[],coins=[],zombies=[],drops=[],bullets=[],spawn=new THREE.Vector3(0,0,6);
   let stTxt='ด่าน: จุดเริ่มต้น',cGot=0,hp=100,kills=0,zKills=0,wave=1,slT=0,slC=0,shC=0,zSpawnT=0,jumpsLeft=2;
-  // โบนัสดาเมจดาบที่สะสมเพิ่ม +0.5 เรื่อย ๆ จนกว่าจะฟัน
   let swordBonusDmg=0,swordChargeAcc=0;
   const BASE_SWORD_DMG=25;
+
+  const hasBlade=()=>S.mode==='sword'||S.mode==='zombie';
+  const hasGun=()=>S.mode==='gun';
+  // ดาบจะเป็นสีทองและชาร์จ +0.5 เฉพาะตอนถือดาบและสวมใส่ฉายา "นักเอาชีวิตรอด" อยู่เท่านั้น
+  const hasGoldenTitleSword=()=>hasBlade()&&S.outfit.title==='surv100';
 
   function makeBubbleSprite(text){
     const cv=document.createElement('canvas');cv.width=360;cv.height=72;const x=cv.getContext('2d');
@@ -410,14 +414,15 @@
   }
 
   function syncSwordVisual(){
-    const charged=swordBonusDmg>0;
-    me.bladeMat.color.setHex(charged?0xfacc15:0xe2e8f0);
-    me.bladeMat.emissive.setHex(charged?0xf59e0b:0x000000);
-    me.bladeMat.emissiveIntensity=charged?.55:0;
+    const isGold=hasGoldenTitleSword();
+    me.bladeMat.color.setHex(isGold?0xfacc15:0xe2e8f0);
+    me.bladeMat.emissive.setHex(isGold?0xf59e0b:0x000000);
+    me.bladeMat.emissiveIntensity=isGold?.55:0;
   }
 
   function refHud(){
-    const dmgLabel=hasBlade()?` • ดาเมจ:${(BASE_SWORD_DMG+swordBonusDmg).toFixed(1)}`:'';
+    const curDmg=hasGoldenTitleSword()?(BASE_SWORD_DMG+swordBonusDmg).toFixed(1):BASE_SWORD_DMG.toFixed(1);
+    const dmgLabel=hasBlade()?` • ดาเมจ:${curDmg}`:'';
     if(S.mode==='gun'){
       const subName=S.gunSub==='zombie'?'โหมดยิงซอมบี้':'ปกติยิงคน';
       sBadge.textContent=S.gunSub==='zombie'
@@ -478,17 +483,19 @@
     if(old)ch.g.remove(old);
     ch.g.add(makeTag(n||'ผู้เยี่ยมชม',o.title));
   }
-  const hasBlade=()=>S.mode==='sword'||S.mode==='zombie';
-  const hasGun=()=>S.mode==='gun';
   const syncWeapons=()=>{
     const sb=hasBlade(),sg=hasGun();
     me.blade.visible=sb;me.gun.visible=sg;
-    if(!sb){swordBonusDmg=0;swordChargeAcc=0;}
+    if(!hasGoldenTitleSword()){swordBonusDmg=0;swordChargeAcc=0;}
     syncSwordVisual();
     rem.forEach(e=>{
       const rm=e.m||S.mode;
       e.ch.blade.visible=(rm==='sword'||rm==='zombie');
       e.ch.gun.visible=(rm==='gun');
+      const remGold=(rm==='sword'||rm==='zombie')&&(e.meta&&e.meta.outfit&&e.meta.outfit.title==='surv100');
+      e.ch.bladeMat.color.setHex(remGold?0xfacc15:0xe2e8f0);
+      e.ch.bladeMat.emissive.setHex(remGold?0xf59e0b:0x000000);
+      e.ch.bladeMat.emissiveIntensity=remGold?.55:0;
     });
   };
 
@@ -531,7 +538,7 @@
         S.maxWave=wave;
         persistAccData();
         if(S.maxWave===100){
-          pushChat('ระบบ',`🏅 ปลดล็อกฉายา "นักเอาชีวิตรอด" แล้ว! ไปสวมใส่ได้ที่หน้าแต่งตัว`);
+          pushChat('ระบบ',`🏅 ปลดล็อกฉายา "นักเอาชีวิตรอด" แล้ว! สวมใส่เพื่อให้ดาบเป็นสีทองและชาร์จ +0.5`);
           showCharBubble(me,`ได้ฉายา นักเอาชีวิตรอด!`);
         }
       }
@@ -657,6 +664,10 @@
     if(!e){e={ch:makeChar(m.name||'ผู้เยี่ยมชม',m.outfit,rm==='sword'||rm==='zombie',rm==='gun'),mv:false,gr:true,sig,m:rm,meta:m};rem.set(m.id,e);upCnt();}
     else if(e.sig!==sig){e.sig=sig;applyChar(e.ch,m.name,m.outfit);}
     e.meta=m;e.m=rm;e.ch.blade.visible=(rm==='sword'||rm==='zombie');e.ch.gun.visible=(rm==='gun');
+    const remGold=(rm==='sword'||rm==='zombie')&&(m.outfit&&m.outfit.title==='surv100');
+    e.ch.bladeMat.color.setHex(remGold?0xfacc15:0xe2e8f0);
+    e.ch.bladeMat.emissive.setHex(remGold?0xf59e0b:0x000000);
+    e.ch.bladeMat.emissiveIntensity=remGold?.55:0;
     e.ch.tPos=new THREE.Vector3(m.x,m.y,m.z);e.ch.tYaw=m.rotY||0;e.mv=!!m.moving;e.gr=m.grounded!==false;
   }
   const dropRem=id=>{const e=rem.get(id);if(e){if(e.ch.bub)e.ch.g.remove(e.ch.bub);sc.remove(e.ch.g);rem.delete(id);upCnt();}};
@@ -686,7 +697,7 @@
   function slash(){
     if(!hasBlade()||slC>0)return;
     slT=.22;slC=.4;
-    const totalDmg=BASE_SWORD_DMG+swordBonusDmg;
+    const totalDmg=hasGoldenTitleSword()?(BASE_SWORD_DMG+swordBonusDmg):BASE_SWORD_DMG;
     const fx=Math.sin(me.g.rotation.y),fz=Math.cos(me.g.rotation.y);
     if(S.mode==='zombie'){
       for(let i=zombies.length-1;i>=0;i--){
@@ -704,7 +715,6 @@
     syncSwordVisual();refHud();
   }
 
-  // ตรวจจับการแตะตัวละครผู้เล่นคนอื่น 2 ครั้งเพื่อเปิดโปรไฟล์
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
   let lastTapId=null,lastTapAt=0;
   function checkDoubleTapRemote(clientX,clientY){
@@ -755,8 +765,7 @@
     requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;
     if(slT>0)slT=Math.max(0,slT-dt);if(slC>0)slC=Math.max(0,slC-dt);if(shC>0)shC=Math.max(0,shC-dt);
 
-    // ชาร์จดาเมจดาบ +0.5 ทุก 0.5 วินาที และเปลี่ยนใบดาบเป็นสีทองจนกว่าจะฟัน
-    if(hasBlade()){
+    if(hasGoldenTitleSword()){
       swordChargeAcc+=dt;
       if(swordChargeAcc>=.5){
         swordChargeAcc-=.5;
@@ -764,6 +773,10 @@
         syncSwordVisual();
         refHud();
       }
+    } else if(swordBonusDmg!==0||swordChargeAcc!==0){
+      swordBonusDmg=0;swordChargeAcc=0;
+      syncSwordVisual();
+      refHud();
     }
 
     if(S.mode==='platform')for(const c of coins){if(c.d)continue;c.m.rotation.y+=dt*2.5;const dx=pos.x-c.p.x,dy=(pos.y+1.4)-c.p.y,dz=pos.z-c.p.z;if(dx*dx+dy*dy+dz*dz<2.7){c.d=true;c.m.visible=false;cGot++;refHud();}}
@@ -832,3 +845,4 @@
 </script>
 </body>
 </html>
+  
