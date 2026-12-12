@@ -3,46 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Sisbaw — 3D Platformer & Dress-Up</title>
+<title>Sisbaw — Platform & Sword Fight</title>
 <style>
   *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#020617;font-family:system-ui,sans-serif;touch-action:none;color:#f8fafc}
   #authOverlay,#lobbyOverlay{position:fixed;inset:0;background:rgba(2,6,23,.94);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;touch-action:auto;overflow-y:auto}
   #authOverlay{z-index:35}
   #lobbyOverlay{z-index:25;display:none}
-  .card,.panel{width:100%;max-width:410px;background:#0f172a;border:1px solid #334155;border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+  .card,.panel{width:100%;max-width:420px;background:#0f172a;border:1px solid #334155;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
   .title{font-size:22px;font-weight:900;color:#38bdf8;text-align:center}
-  .sub{font-size:12px;color:#94a3b8;text-align:center;margin:4px 0 12px}
-  .tabs,.row{display:flex;gap:8px;margin-top:8px}
-  .tabs button{flex:1;padding:9px;border-radius:12px;border:1px solid #334155;background:#020617;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer}
-  .tabs button.active{background:#2563eb;border-color:#60a5fa;color:#fff}
-  .field{margin-top:10px}.field label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px}
-  .field input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #475569;background:#020617;color:#fff;font-size:14px;user-select:text;-webkit-user-select:text}
-  .btn-main{width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#10b981;color:#052e16;font-weight:900;font-size:14px;cursor:pointer}
-  .btn-guest{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:800;font-size:13px;cursor:pointer}
-  #authMsg,#netStatus{min-height:18px;font-size:12px;text-align:center;margin-top:8px}
+  .sub{font-size:12px;color:#94a3b8;text-align:center;margin:3px 0 10px}
+  .tabs,.row,.mode-row{display:flex;gap:8px;margin-top:8px}
+  .tabs button,.mode-btn{flex:1;padding:8px;border-radius:11px;border:1px solid #334155;background:#020617;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer}
+  .tabs button.active,.mode-btn.active{background:#2563eb;border-color:#60a5fa;color:#fff}
+  .field{margin-top:8px}.field label{display:block;font-size:11px;color:#cbd5e1;margin-bottom:3px}
+  .field input{width:100%;padding:9px 11px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-size:13px;user-select:text;-webkit-user-select:text}
+  .btn-main{width:100%;margin-top:10px;padding:10px;border-radius:12px;border:none;background:#10b981;color:#052e16;font-weight:900;font-size:13px;cursor:pointer}
+  .btn-guest{width:100%;margin-top:7px;padding:9px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:800;font-size:12px;cursor:pointer}
+  #authMsg,#netStatus{min-height:16px;font-size:11px;text-align:center;margin-top:6px}
   #authMsg{color:#fca5a5}#netStatus{color:#fbbf24}
-  .saved{margin-top:10px;padding:8px 10px;border-radius:12px;background:#020617;border:1px solid #1e293b;font-size:11px;color:#94a3b8}
-  .id-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#020617;border:1px solid #334155;border-radius:14px;padding:9px 12px;margin-bottom:10px;font-size:12px}
-  .logout-btn{background:#7f1d1d;color:#fecaca;border:1px solid #f87171;border-radius:9px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer}
-  .dress-box{background:#020617;border:1px solid #334155;border-radius:14px;padding:10px;margin-bottom:10px}
-  .dress-note{font-size:11px;color:#fbbf24;margin-bottom:8px}
-  .part-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
-  .part-btn{padding:6px 4px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-size:11px;font-weight:800;cursor:pointer}
+  .saved{margin-top:8px;padding:7px 9px;border-radius:11px;background:#020617;border:1px solid #1e293b;font-size:11px;color:#94a3b8}
+  .id-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#020617;border:1px solid #334155;border-radius:12px;padding:8px 11px;margin-bottom:8px;font-size:12px}
+  .logout-btn{background:#7f1d1d;color:#fecaca;border:1px solid #f87171;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer}
+  .dress-box{background:#020617;border:1px solid #334155;border-radius:12px;padding:9px;margin-bottom:8px}
+  .dress-note{font-size:11px;color:#fbbf24;margin-bottom:6px}
+  .part-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
+  .part-btn{padding:5px 4px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-size:11px;font-weight:800;cursor:pointer}
   .part-btn.active{background:#0284c7;border-color:#7dd3fc;color:#fff}
-  .colors{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
-  .swatch{height:28px;border-radius:9px;border:2px solid transparent;cursor:pointer}
-  .swatch.active{border-color:#fff;transform:scale(1.06)}.swatch:disabled{opacity:.35;cursor:not-allowed;transform:none}
-  .pbtn{flex:1;padding:10px 12px;border-radius:12px;border:none;font-weight:800;font-size:13px;cursor:pointer;color:#fff}
-  .b-blue{background:#2563eb}.b-green{background:#059669}.b-amber{background:#f59e0b;color:#090d16;width:100%;margin-top:10px;padding:11px;font-weight:900}
+  .colors{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .swatch{height:24px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+  .swatch.active{border-color:#fff;transform:scale(1.05)}.swatch:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .pbtn{flex:1;padding:9px 10px;border-radius:11px;border:none;font-weight:800;font-size:12px;cursor:pointer;color:#fff}
+  .b-blue{background:#2563eb}.b-green{background:#059669}.b-pub{background:#7c3aed}.b-amber{background:#f59e0b;color:#090d16;width:100%;margin-top:8px;padding:10px;font-weight:900}
   #hud{position:fixed;top:10px;left:10px;right:10px;z-index:10;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
-  .pill{background:rgba(15,23,42,.84);border:1px solid rgba(148,163,184,.35);padding:8px 11px;border-radius:12px;font-size:11px;backdrop-filter:blur(6px)}
+  .pill{background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.35);padding:8px 11px;border-radius:12px;font-size:11px;backdrop-filter:blur(6px)}
   .hud-act{display:flex;gap:6px;pointer-events:auto}
   .sbtn{background:rgba(30,41,59,.92);color:#f8fafc;border:1px solid rgba(148,163,184,.45);padding:7px 10px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
   #controls{position:fixed;bottom:18px;left:16px;right:16px;z-index:10;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
   .dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px;pointer-events:auto}
   .dbtn{background:rgba(30,41,59,.86);color:#fff;border:1px solid rgba(148,163,184,.45);border-radius:14px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center}
-  #jumpBtn{width:84px;height:84px;border-radius:999px;background:rgba(16,185,129,.9);color:#052e16;font-size:15px;font-weight:900;pointer-events:auto;border:2px solid rgba(167,243,208,.75)}
+  .act-pad{display:flex;gap:10px;align-items:center;pointer-events:auto}
+  #slashBtn{display:none;width:72px;height:72px;border-radius:999px;background:rgba(239,68,68,.92);color:#fff;font-size:13px;font-weight:900;border:2px solid #fecaca}
+  #jumpBtn{width:80px;height:80px;border-radius:999px;background:rgba(16,185,129,.92);color:#052e16;font-size:14px;font-weight:900;border:2px solid #a7f3d0}
   #errBox{display:none;position:fixed;inset:0;z-index:40;background:#0f172a;color:#fca5a5;padding:24px;font-size:14px}
 </style>
 </head>
@@ -69,11 +71,14 @@
       <div>ID ปัจจุบัน: <b style="color:#34d399" id="activeIdLabel">-</b></div>
       <button class="logout-btn" onclick="logoutCurrentId()">ออกจาก ID</button>
     </div>
-    <h1 style="margin:0;font-size:20px;color:#38bdf8">Sisbaw Platformer</h1>
-    <p class="sub" style="text-align:left;margin-bottom:8px">แพลตฟอร์ม 3D + เหรียญในด่าน + แต่งสีแยกส่วน</p>
-    <div class="dress-box">
+    <h1 style="margin:0;font-size:19px;color:#38bdf8">Sisbaw Multi-Game</h1>
+    <div class="mode-row">
+      <button type="button" class="mode-btn active" id="gameModePlatform" onclick="selectGameMode('platform')">🏃 แพลตฟอร์มเก็บเหรียญ</button>
+      <button type="button" class="mode-btn" id="gameModeSword" onclick="selectGameMode('sword')">⚔️ ต่อสู้ด้วยดาบ</button>
+    </div>
+    <div class="dress-box" style="margin-top:8px">
       <div class="dress-note" id="dressLockNote">แต่งตัวได้ตอนอยู่นอกห้องเท่านั้น</div>
-      <div class="part-tabs" id="partTabs">
+      <div class="part-tabs">
         <button type="button" class="part-btn active" data-part="head">หัว</button>
         <button type="button" class="part-btn" data-part="torso">ลำตัว</button>
         <button type="button" class="part-btn" data-part="arms">แขน</button>
@@ -81,21 +86,32 @@
       </div>
       <div class="colors" id="colorGrid"></div>
     </div>
-    <div class="row"><button class="pbtn b-blue" id="createRoomBtn">+ สร้างห้องใหม่</button></div>
-    <div class="field"><label>รหัสห้องเพื่อน (5 ตัว)</label>
-      <div class="row" style="margin-top:0"><input id="joinCodeInput" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button class="pbtn b-green" id="joinRoomBtn" style="flex:0 0 92px">เข้าห้อง</button></div>
+    <div class="row">
+      <button class="pbtn b-pub" id="joinPublicBtn">🌍 เซิร์ฟเวอร์สาธารณะ (ที่เดียว)</button>
+    </div>
+    <div class="row">
+      <button class="pbtn b-blue" id="createRoomBtn">+ สร้างห้องส่วนตัว</button>
+    </div>
+    <div class="field"><label>เข้าห้องส่วนตัว (รหัส 5 ตัว)</label>
+      <div class="row" style="margin-top:0"><input id="joinCodeInput" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button class="pbtn b-green" id="joinRoomBtn" style="flex:0 0 90px">เข้าห้อง</button></div>
     </div>
     <div id="netStatus"></div>
-    <button class="pbtn b-amber" id="enterSoloBtn">▶ เข้าเล่นในฉาก (นอกห้อง)</button>
+    <button class="pbtn b-amber" id="enterSoloBtn">▶ เล่นเดี่ยว (นอกห้อง)</button>
   </div>
 </div>
 <div id="hud">
-  <div class="pill"><div id="roomBadge"><b>Sisbaw</b> • ผู้เล่นในฉาก: <span id="peerCount">1</span></div><div id="stageBadge" style="margin-top:2px;color:#fbbf24">ด่าน: จุดเริ่มต้น • เหรียญ: 0/6</div></div>
-  <div class="hud-act"><button class="sbtn" id="respawnBtn">จุดเกิด</button><button class="sbtn" id="openLobbyBtn">ห้อง/แต่งตัว</button></div>
+  <div class="pill">
+    <div id="roomBadge"><b>Sisbaw</b> • ผู้เล่นในฉาก: <span id="peerCount">1</span></div>
+    <div id="stageBadge" style="margin-top:2px;color:#fbbf24">HP: 100 • พร้อมเล่น</div>
+  </div>
+  <div class="hud-act"><button class="sbtn" id="respawnBtn">เกิดใหม่</button><button class="sbtn" id="openLobbyBtn">โหมด/ห้อง/แต่งตัว</button></div>
 </div>
 <div id="controls">
   <div class="dpad"><div></div><button class="dbtn" id="btnUp">▲</button><div></div><button class="dbtn" id="btnLeft">◀</button><button class="dbtn" id="btnDown">▼</button><button class="dbtn" id="btnRight">▶</button></div>
-  <button id="jumpBtn">กระโดด</button>
+  <div class="act-pad">
+    <button id="slashBtn">ฟันดาบ</button>
+    <button id="jumpBtn">กระโดด</button>
+  </div>
 </div>
 <div id="errBox"></div>
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
@@ -105,13 +121,14 @@
   const errBox=document.getElementById('errBox');
   if(typeof THREE==='undefined'||typeof Peer==='undefined'){errBox.style.display='block';errBox.textContent='โหลด Three.js หรือ PeerJS ไม่สำเร็จ';return;}
 
-  const ACC_KEY='sisbaw_accounts_v3',SES_KEY='sisbaw_session_v3';
+  const ACC_KEY='sisbaw_accounts_v3',SES_KEY='sisbaw_session_v3',PUBLIC_PEER_ID='sisbaw-public-server-single';
   const COLORS=['#fde047','#2563eb','#ef4444','#10b981','#f97316','#a855f7','#ec4899','#1e293b','#f8fafc','#06b6d4','#84cc16','#64748b'];
   const defaultOutfit=()=>({head:'#fde047',torso:'#2563eb',arms:'#fde047',legs:'#1e293b'});
   const pickRand=()=>COLORS[Math.floor(Math.random()*COLORS.length)];
   const randomOutfit=()=>({head:pickRand(),torso:pickRand(),arms:pickRand(),legs:pickRand()});
 
-  let authTab='login',currentId=null,isGuest=false,selectedPart='head',outfit=defaultOutfit(),isInRoom=false;
+  let authTab='login',currentId=null,isGuest=false,selectedPart='head',outfit=defaultOutfit(),isInRoom=false,gameMode='platform';
+  let hp=100,kills=0,slashTimer=0,slashCooldown=0;
   let memAccounts={};
 
   function readStore(k){
@@ -127,19 +144,16 @@
     try{localStorage.removeItem(k);}catch(_){}
     try{sessionStorage.removeItem(k);}catch(_){}
   }
-
-  function loadAcc(){
-    try{
-      const raw=readStore(ACC_KEY);
-      if(raw){memAccounts={...memAccounts,...JSON.parse(raw)};}
-    }catch(_){}
-    return memAccounts;
-  }
-  function saveAcc(o){
-    memAccounts={...o};
-    writeStore(ACC_KEY,JSON.stringify(memAccounts));
-  }
+  function loadAcc(){try{const r=readStore(ACC_KEY);if(r)memAccounts={...memAccounts,...JSON.parse(r)};}catch(_){}return memAccounts;}
+  function saveAcc(o){memAccounts={...o};writeStore(ACC_KEY,JSON.stringify(memAccounts));}
   function renderSaved(){const n=Object.keys(loadAcc());document.getElementById('savedIdsBox').textContent=n.length?('ID ในเครื่องนี้: '+n.join(', ')):'ID ในเครื่องนี้: ยังไม่มี';}
+
+  window.selectGameMode=m=>{
+    gameMode=m==='sword'?'sword':'platform';
+    gameModePlatform.classList.toggle('active',gameMode==='platform');
+    gameModeSword.classList.toggle('active',gameMode==='sword');
+    setupArenaForMode();
+  };
 
   document.querySelectorAll('.part-btn').forEach(btn=>{
     btn.onclick=()=>{
@@ -154,7 +168,7 @@
     const g=document.getElementById('colorGrid'),note=document.getElementById('dressLockNote');
     const locked=isInRoom||isGuest;
     if(isGuest)note.textContent='🚫 ผู้เยี่ยมชมแต่งตัวไม่ได้ (สุ่มสีตัวละครให้แล้ว)';
-    else note.textContent=isInRoom?'🔒 กำลังอยู่ในห้องออนไลน์ — ต้องออกจากห้องก่อนจึงจะแต่งตัวได้':'✨ อยู่นอกห้อง — เลือกสีให้ "'+({head:'หัว',torso:'ลำตัว',arms:'แขน',legs:'ขา'})[selectedPart]+'"';
+    else note.textContent=isInRoom?'🔒 อยู่ในห้องแล้ว — ต้องออกจากห้องก่อนจึงจะแต่งตัวได้':'✨ อยู่นอกห้อง — เลือกสีให้ "'+({head:'หัว',torso:'ลำตัว',arms:'แขน',legs:'ขา'})[selectedPart]+'"';
     g.innerHTML='';
     const activeHex=(outfit[selectedPart]||'').toLowerCase();
     COLORS.forEach(hex=>{
@@ -162,8 +176,7 @@
       b.className='swatch'+(hex.toLowerCase()===activeHex?' active':'');
       b.style.background=hex;b.disabled=locked;
       b.onclick=()=>{
-        if(locked)return;
-        outfit[selectedPart]=hex;
+        if(locked)return;outfit[selectedPart]=hex;
         const a=loadAcc();if(currentId&&!isGuest&&a[currentId]){a[currentId].outfit={...outfit};saveAcc(a);}
         renderColors();applyChar(myChar,currentId||'Sisbaw',outfit);
       };
@@ -180,29 +193,23 @@
     renderColors();applyChar(myChar,currentId,outfit);
   }
   window.playAsGuest=()=>{
-    cleanupNet();
-    isGuest=true;
-    currentId='ผู้เยี่ยมชม';
-    outfit=randomOutfit();
-    clearStore(SES_KEY);
-    activeIdLabel.textContent='ผู้เยี่ยมชม';
-    authOverlay.style.display='none';
-    renderColors();
-    applyChar(myChar,'ผู้เยี่ยมชม',outfit);
-    enterWorld('Sisbaw • ผู้เยี่ยมชม (นอกห้อง)',false);
+    cleanupNet();isGuest=true;currentId='ผู้เยี่ยมชม';outfit=randomOutfit();clearStore(SES_KEY);
+    activeIdLabel.textContent='ผู้เยี่ยมชม';authOverlay.style.display='none';
+    renderColors();applyChar(myChar,'ผู้เยี่ยมชม',outfit);
+    enterWorld('สาธารณะ (ที่เดียว)',false);
   };
   window.submitAuth=()=>{
     const name=idNameInput.value.trim(),pass=idPassInput.value;
     if(!name||!pass)return void(authMsg.textContent='กรุณากรอกชื่อ ID และรหัสผ่าน');
     const a=loadAcc();
-    if(authTab==='register'){if(a[name])return void(authMsg.textContent='มี ID "'+name+'" อยู่แล้ว');const def=defaultOutfit();a[name]={pass,outfit:def};saveAcc(a);renderSaved();setSession(name,true);}
+    if(authTab==='register'){if(a[name])return void(authMsg.textContent='มี ID "'+name+'" อยู่แล้ว');a[name]={pass,outfit:defaultOutfit()};saveAcc(a);renderSaved();setSession(name,true);}
     else{if(!a[name])return void(authMsg.textContent='ไม่พบ ID "'+name+'"');if(a[name].pass!==pass)return void(authMsg.textContent='รหัสผ่านไม่ถูกต้อง');setSession(name,true);}
   };
   window.logoutCurrentId=()=>{
     cleanupNet();currentId=null;isGuest=false;isInRoom=false;outfit=defaultOutfit();clearStore(SES_KEY);
-    checkpoint=spawnPos.clone();gotCp=false;pos.copy(spawnPos);velY=0;
+    resetStatsAndPos();
     hud.style.display='none';controls.style.display='none';lobbyOverlay.style.display='none';authOverlay.style.display='flex';
-    idPassInput.value='';authMsg.textContent='ออกจาก ID แล้ว สามารถเข้าสู่ระบบ ID ใหม่หรือเข้าเล่นเลยได้';renderSaved();
+    idPassInput.value='';authMsg.textContent='ออกจาก ID แล้ว';renderSaved();
   };
 
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x0ea5e9);scene.fog=new THREE.Fog(0x0ea5e9,45,130);
@@ -211,26 +218,50 @@
   scene.add(new THREE.HemisphereLight(0xffffff,0x1e293b,1.05));
   const dir=new THREE.DirectionalLight(0xfffbeb,1.15);dir.position.set(16,28,14);dir.castShadow=true;scene.add(dir);
 
-  const colliders=[],spawnPos=new THREE.Vector3(0,0,6);let checkpoint=spawnPos.clone(),gotCp=false,stageTxt='ด่าน: จุดเริ่มต้น';
+  const arenaGroup=new THREE.Group();scene.add(arenaGroup);
+  const colliders=[],coins=[],spawnPos=new THREE.Vector3(0,0,6);
+  let checkpoint=spawnPos.clone(),gotCp=false,stageTxt='ด่าน: จุดเริ่มต้น',coinCount=0;
+
+  function clearArena(){
+    while(arenaGroup.children.length)arenaGroup.remove(arenaGroup.children[0]);
+    colliders.length=0;coins.length=0;coinCount=0;
+  }
   function addPlat(x,y,z,w,h,d,hex,opts={}){
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:hex,roughness:.65,emissive:opts.emissive||0,emissiveIntensity:opts.emissive?.25:0}));
-    m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;scene.add(m);
+    m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;arenaGroup.add(m);
     colliders.push({minX:x-w/2,maxX:x+w/2,minY:y-h/2,maxY:y+h/2,minZ:z-d/2,maxZ:z+d/2,stage:opts.stage||null,cp:opts.cp||null});
   }
-  addPlat(0,-1,4,24,2,22,0x22c55e,{stage:'ด่าน: จุดเริ่มต้น'});
-  addPlat(0,.6,-9,6,1,6,0xf59e0b,{stage:'ด่าน: แท่นกระโดด 1'});
-  addPlat(4.5,1.8,-15,5.5,1,5.5,0x3b82f6,{stage:'ด่าน: แท่นกระโดด 2'});
-  addPlat(0,3.0,-21,5.5,1,5.5,0xa855f7,{stage:'ด่าน: แท่นกระโดด 3'});
-  addPlat(-4.5,4.2,-27,5.5,1,5.5,0xec4899,{stage:'ด่าน: จุดเช็กพอยต์กลางด่าน!',cp:new THREE.Vector3(-4.5,4.7,-27)});
-  addPlat(0,5.4,-34,6,1,6,0x14b8a6,{stage:'ด่าน: ทางขึ้นเส้นชัย'});
-  addPlat(0,6.8,-42,8,1.2,8,0xfacc15,{emissive:0xf59e0b,stage:'🏆 ถึงแท่นสีทองเส้นชัยแล้ว!'});
+  function setupArenaForMode(){
+    clearArena();hp=100;checkpoint=spawnPos.clone();gotCp=false;pos.copy(spawnPos);velY=0;
+    if(gameMode==='sword'){
+      slashBtn.style.display='inline-flex';
+      stageTxt='⚔️ สนามต่อสู้ดาบ';
+      addPlat(0,-1,0,34,2,34,0x334155,{stage:'⚔️ สนามต่อสู้ดาบ'});
+      addPlat(-8,1.2,-6,6,1,6,0xef4444,{stage:'⚔️ แท่นสูงซ้าย'});
+      addPlat(8,1.2,-6,6,1,6,0x3b82f6,{stage:'⚔️ แท่นสูงขวา'});
+      addPlat(0,2.2,-12,7,1,7,0xf59e0b,{stage:'⚔️ แท่นกลางสนาม'});
+    } else {
+      slashBtn.style.display='none';
+      stageTxt='ด่าน: จุดเริ่มต้น';
+      addPlat(0,-1,4,24,2,22,0x22c55e,{stage:'ด่าน: จุดเริ่มต้น'});
+      addPlat(0,.6,-9,6,1,6,0xf59e0b,{stage:'ด่าน: แท่นกระโดด 1'});
+      addPlat(4.5,1.8,-15,5.5,1,5.5,0x3b82f6,{stage:'ด่าน: แท่นกระโดด 2'});
+      addPlat(0,3.0,-21,5.5,1,5.5,0xa855f7,{stage:'ด่าน: แท่นกระโดด 3'});
+      addPlat(-4.5,4.2,-27,5.5,1,5.5,0xec4899,{stage:'ด่าน: จุดเช็กพอยต์กลางด่าน!',cp:new THREE.Vector3(-4.5,4.7,-27)});
+      addPlat(0,5.4,-34,6,1,6,0x14b8a6,{stage:'ด่าน: ทางขึ้นเส้นชัย'});
+      addPlat(0,6.8,-42,8,1.2,8,0xfacc15,{emissive:0xf59e0b,stage:'🏆 ถึงแท่นสีทองเส้นชัยแล้ว!'});
+      [[0,1.6,2],[0,2.2,-9],[4.5,3.4,-15],[0,4.6,-21],[-4.5,5.8,-27],[0,7.0,-34]].forEach(([x,y,z])=>{
+        const m=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0xfde047,emissive:0xf59e0b,emissiveIntensity:.35}));
+        m.position.set(x,y,z);m.castShadow=true;arenaGroup.add(m);coins.push({m,pos:new THREE.Vector3(x,y,z),done:false});
+      });
+    }
+    refreshHud();
+  }
 
-  const coins=[[0,1.6,2],[0,2.2,-9],[4.5,3.4,-15],[0,4.6,-21],[-4.5,5.8,-27],[0,7.0,-34]].map(([x,y,z])=>{
-    const m=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0xfde047,emissive:0xf59e0b,emissiveIntensity:.35}));
-    m.position.set(x,y,z);m.castShadow=true;scene.add(m);return{m,pos:new THREE.Vector3(x,y,z),done:false};
-  });
-  let coinCount=0;
-  const refreshHud=()=>{stageBadge.textContent=`${stageTxt} • เหรียญ: ${coinCount}/${coins.length}`;};
+  const refreshHud=()=>{
+    if(gameMode==='sword')stageBadge.textContent=`${stageTxt} • HP: ${hp} • ชนะ: ${kills}`;
+    else stageBadge.textContent=`${stageTxt} • เหรียญ: ${coinCount}/${coins.length}`;
+  };
 
   function makeTag(txt){
     const cv=document.createElement('canvas');cv.width=256;cv.height=64;const ctx=cv.getContext('2d');
@@ -239,24 +270,19 @@
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
     sp.scale.set(2.4,.6,1);sp.position.set(0,3.25,0);return sp;
   }
-
   function makeChar(name,cfg){
     const o={...defaultOutfit(),...(cfg||{})};
     const g=new THREE.Group();
-    const mats={
-      head:new THREE.MeshStandardMaterial({color:o.head}),
-      torso:new THREE.MeshStandardMaterial({color:o.torso}),
-      arms:new THREE.MeshStandardMaterial({color:o.arms}),
-      legs:new THREE.MeshStandardMaterial({color:o.legs})
-    };
+    const mats={head:new THREE.MeshStandardMaterial({color:o.head}),torso:new THREE.MeshStandardMaterial({color:o.torso}),arms:new THREE.MeshStandardMaterial({color:o.arms}),legs:new THREE.MeshStandardMaterial({color:o.legs})};
     const addBox=(w,h,d,x,y,z,mat,p=g)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;p.add(m);return m;};
     const piv=(x,y)=>{const p=new THREE.Group();p.position.set(x,y,0);g.add(p);return p;};
-    addBox(1.0,1.1,.55,0,1.45,0,mats.torso);
-    addBox(.85,.85,.85,0,2.45,0,mats.head);
+    addBox(1.0,1.1,.55,0,1.45,0,mats.torso);addBox(.85,.85,.85,0,2.45,0,mats.head);
     const em=new THREE.MeshBasicMaterial({color:0x0f172a});
     [-.2,.2].forEach(ex=>{const e=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.06),em);e.position.set(ex,2.5,.44);g.add(e);});
     const la=piv(-.72,1.9);addBox(.4,1.0,.45,0,-.4,0,mats.arms,la);
     const ra=piv(.72,1.9);addBox(.4,1.0,.45,0,-.4,0,mats.arms,ra);
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(.14,1.75,.22),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:.6,roughness:.25}));
+    blade.position.set(0,-.85,.55);blade.rotation.x=Math.PI/2;ra.add(blade);
     const ll=piv(-.26,.9);addBox(.45,.9,.5,0,-.45,0,mats.legs,ll);
     const rl=piv(.26,.9);addBox(.45,.9,.5,0,-.45,0,mats.legs,rl);
     g.add(makeTag(name));scene.add(g);
@@ -265,23 +291,31 @@
   const myChar=makeChar('ผู้เยี่ยมชม',outfit),remotes=new Map();
   function applyChar(ch,name,cfg){
     const o={...defaultOutfit(),...(cfg||{})};
-    ch.mats.head.color.set(o.head);
-    ch.mats.torso.color.set(o.torso);
-    ch.mats.arms.color.set(o.arms);
-    ch.mats.legs.color.set(o.legs);
+    ch.mats.head.color.set(o.head);ch.mats.torso.color.set(o.torso);ch.mats.arms.color.set(o.arms);ch.mats.legs.color.set(o.legs);
     const old=ch.g.children.find(x=>x.isSprite);if(old)ch.g.remove(old);ch.g.add(makeTag(name||'ผู้เยี่ยมชม'));
   }
 
-  let peer=null,isHost=false,roomLbl='Sisbaw • นอกห้อง',hostConns=new Map(),clientConn=null;
+  let peer=null,isHost=false,roomLbl='นอกห้อง',hostConns=new Map(),clientConn=null;
   const updateRoomHud=()=>{roomBadge.innerHTML=`<b>${roomLbl}</b> • ผู้เล่นในฉาก: <span id="peerCount">${1+remotes.size}</span>`;};
   function cleanupNet(){
     hostConns.forEach(c=>{try{c.close();}catch(_){}});hostConns.clear();
     if(clientConn){try{clientConn.close();}catch(_){}clientConn=null;}
     if(peer){try{peer.destroy();}catch(_){}peer=null;}
     remotes.forEach(e=>scene.remove(e.ch.g));remotes.clear();
-    isHost=false;isInRoom=false;roomLbl=isGuest?'Sisbaw • ผู้เยี่ยมชม':'Sisbaw • นอกห้อง';renderColors();updateRoomHud();
+    isHost=false;isInRoom=false;roomLbl=isGuest?'ผู้เยี่ยมชม':'นอกห้อง';renderColors();updateRoomHud();
   }
   const bcast=(p,skip=null)=>hostConns.forEach((c,pid)=>{if(pid!==skip&&c.open)try{c.send(p);}catch(_){}});
+
+  function onHitReceived(dmg,attackerId){
+    if(gameMode!=='sword'||hp<=0)return;
+    hp=Math.max(0,hp-dmg);refreshHud();
+    if(hp<=0){
+      if(attackerId&&clientConn&&clientConn.open)try{clientConn.send({type:'ko',killerId:attackerId});}catch(_){}
+      if(attackerId&&isHost)bcast({type:'ko',killerId:attackerId});
+      hp=100;pos.copy(spawnPos);velY=0;refreshHud();
+    }
+  }
+
   function applyRemote(m){
     if(!m||!m.id||m.id===(peer&&peer.id))return;
     const sig=JSON.stringify({n:m.name,o:m.outfit});
@@ -293,35 +327,91 @@
   const dropRemote=id=>{const e=remotes.get(id);if(e){scene.remove(e.ch.g);remotes.delete(id);updateRoomHud();}};
   function attachHost(c){
     hostConns.set(c.peer,c);updateRoomHud();
-    c.on('data',d=>{if(d&&d.type==='state'){const pkt={...d,id:c.peer};applyRemote(pkt);bcast(pkt,c.peer);}});
+    c.on('data',d=>{
+      if(!d)return;
+      if(d.type==='state'){const pkt={...d,id:c.peer};applyRemote(pkt);bcast(pkt,c.peer);}
+      else if(d.type==='hit'&&d.targetId===peer.id)onHitReceived(d.dmg||25,c.peer);
+      else if(d.type==='ko'&&d.killerId===peer.id){kills++;refreshHud();}
+      else if(d.type==='ko'&&d.killerId){bcast(d,c.peer);}
+    });
     c.on('close',()=>{hostConns.delete(c.peer);dropRemote(c.peer);bcast({type:'leave',id:c.peer});});
   }
   function enterWorld(lbl,inR){
     if(!currentId)return;isInRoom=!!inR;renderColors();roomLbl=lbl;applyChar(myChar,currentId,outfit);
-    lobbyOverlay.style.display='none';hud.style.display='flex';controls.style.display='flex';updateRoomHud();refreshHud();
+    lobbyOverlay.style.display='none';hud.style.display='flex';controls.style.display='flex';
+    setupArenaForMode();updateRoomHud();
   }
+
+  // เซิร์ฟเวอร์สาธารณะที่เดียว (สร้างซ้ำไม่ได้ มีในตัวเกมให้กดเลือก)
+  joinPublicBtn.onclick=()=>{
+    if(!currentId)return;cleanupNet();netStatus.textContent='กำลังเข้าเซิร์ฟเวอร์สาธารณะ...';
+    const tryAsHost=()=>{
+      isHost=true;peer=new Peer(PUBLIC_PEER_ID);
+      peer.on('open',()=>{netStatus.textContent='เข้าเซิร์ฟเวอร์สาธารณะสำเร็จ';enterWorld('สาธารณะ (ที่เดียว)',true);});
+      peer.on('connection',attachHost);
+      peer.on('error',e=>{
+        if(e&&e.type==='unavailable-id'){
+          try{peer.destroy();}catch(_){}
+          isHost=false;peer=new Peer();
+          peer.on('open',()=>{
+            clientConn=peer.connect(PUBLIC_PEER_ID,{reliable:true});
+            clientConn.on('open',()=>{netStatus.textContent='เข้าเซิร์ฟเวอร์สาธารณะสำเร็จ';enterWorld('สาธารณะ (ที่เดียว)',true);});
+            clientConn.on('data',d=>{
+              if(!d)return;
+              if(d.type==='state')applyRemote(d);
+              else if(d.type==='leave')dropRemote(d.id);
+              else if(d.type==='hit'&&d.targetId===peer.id)onHitReceived(d.dmg||25,d.attackerId);
+              else if(d.type==='ko'&&d.killerId===peer.id){kills++;refreshHud();}
+            });
+            clientConn.on('close',()=>{isInRoom=false;renderColors();stageTxt='หลุดจากเซิร์ฟเวอร์สาธารณะ';refreshHud();});
+          });
+        } else netStatus.textContent='เข้าไม่ได้: '+(e&&e.type||'error');
+      });
+    };
+    tryAsHost();
+  };
+
   createRoomBtn.onclick=()=>{
     if(!currentId)return;cleanupNet();isHost=true;
     const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-    netStatus.textContent='กำลังสร้างห้อง '+code+'...';peer=new Peer('sisbaw-'+code);
-    peer.on('open',()=>{netStatus.textContent='รหัสห้อง: '+code;enterWorld('ห้อง '+code+' (หัวห้อง)',true);});
+    netStatus.textContent='กำลังสร้างห้องส่วนตัว '+code+'...';peer=new Peer('sisbaw-priv-'+code);
+    peer.on('open',()=>{netStatus.textContent='รหัสห้องส่วนตัว: '+code;enterWorld('ส่วนตัว '+code+' (หัวห้อง)',true);});
     peer.on('connection',attachHost);peer.on('error',e=>netStatus.textContent='สร้างไม่ได้: '+(e&&e.type||'error'));
   };
   joinRoomBtn.onclick=()=>{
-    if(!currentId)return;const code=joinCodeInput.value.trim().toUpperCase();if(!code)return void(netStatus.textContent='กรอกรหัสห้อง 5 ตัว');
-    cleanupNet();isHost=false;netStatus.textContent='กำลังเข้าห้อง '+code+'...';peer=new Peer();
-    peer.on('open',()=>{clientConn=peer.connect('sisbaw-'+code,{reliable:true});clientConn.on('open',()=>enterWorld('ห้อง '+code,true));clientConn.on('data',d=>{if(!d)return;if(d.type==='state')applyRemote(d);else if(d.type==='leave')dropRemote(d.id);});clientConn.on('close',()=>{isInRoom=false;renderColors();stageTxt='การเชื่อมต่อห้องหลุด';refreshHud();});});
+    if(!currentId)return;const code=joinCodeInput.value.trim().toUpperCase();if(!code)return void(netStatus.textContent='กรอกรหัสห้องส่วนตัว 5 ตัว');
+    cleanupNet();isHost=false;netStatus.textContent='กำลังเข้าห้องส่วนตัว '+code+'...';peer=new Peer();
+    peer.on('open',()=>{clientConn=peer.connect('sisbaw-priv-'+code,{reliable:true});clientConn.on('open',()=>enterWorld('ส่วนตัว '+code,true));clientConn.on('data',d=>{if(!d)return;if(d.type==='state')applyRemote(d);else if(d.type==='leave')dropRemote(d.id);else if(d.type==='hit'&&d.targetId===peer.id)onHitReceived(d.dmg||25,d.attackerId);else if(d.type==='ko'&&d.killerId===peer.id){kills++;refreshHud();}});clientConn.on('close',()=>{isInRoom=false;renderColors();stageTxt='หลุดจากห้องส่วนตัว';refreshHud();});});
     peer.on('error',e=>netStatus.textContent='เข้าไม่ได้: '+(e&&e.type||'error'));
   };
-  enterSoloBtn.onclick=()=>{if(currentId){cleanupNet();enterWorld(isGuest?'Sisbaw • ผู้เยี่ยมชม':'Sisbaw • นอกห้อง',false);}};
+  enterSoloBtn.onclick=()=>{if(currentId){cleanupNet();enterWorld(isGuest?'ผู้เยี่ยมชม (เดี่ยว)':'นอกห้อง (เดี่ยว)',false);}};
   openLobbyBtn.onclick=()=>{if(currentId){renderColors();lobbyOverlay.style.display='flex';}};
 
   const pos=spawnPos.clone();let velY=0,onGround=false,yaw=0,pitch=.35;
-  const keys={up:0,down:0,left:0,right:0},hw=.45,hd=.35,spd=7.8,jmp=11.8,grav=28;
-  const respawn=()=>{pos.copy(checkpoint);velY=0;onGround=false;};
-  respawnBtn.onclick=respawn;
+  const keys={up:0,down:0,left:0,right:0},hw=.45,hd=.35,spd=8.0,jmp=11.8,grav=28;
+  function resetStatsAndPos(){hp=100;checkpoint=spawnPos.clone();gotCp=false;pos.copy(spawnPos);velY=0;onGround=false;refreshHud();}
+  respawnBtn.onclick=resetStatsAndPos;
   const doJump=()=>{if(onGround){velY=jmp;onGround=false;}};
-  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')keys.up=1;if(k==='s'||e.key==='ArrowDown')keys.down=1;if(k==='a'||e.key==='ArrowLeft')keys.left=1;if(k==='d'||e.key==='ArrowRight')keys.right=1;if(e.code==='Space'){e.preventDefault();doJump();}});
+
+  function triggerSlash(){
+    if(gameMode!=='sword'||slashCooldown>0)return;
+    slashTimer=.22;slashCooldown=.45;
+    const fx=Math.sin(myChar.g.rotation.y),fz=Math.cos(myChar.g.rotation.y);
+    remotes.forEach((e,rid)=>{
+      if(!e.ch.tPos)return;
+      const dx=e.ch.tPos.x-pos.x,dz=e.ch.tPos.z-pos.z,dist=Math.hypot(dx,dz);
+      if(dist<3.4){
+        const dot=(dx/(dist||1))*fx+(dz/(dist||1))*fz;
+        if(dot>0.15){
+          const hitPkt={type:'hit',targetId:rid,attackerId:peer&&peer.id,dmg:25};
+          if(isHost)bcast(hitPkt);else if(clientConn&&clientConn.open)try{clientConn.send(hitPkt);}catch(_){}
+        }
+      }
+    });
+  }
+  slashBtn.onpointerdown=e=>{e.preventDefault();triggerSlash();};
+
+  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')keys.up=1;if(k==='s'||e.key==='ArrowDown')keys.down=1;if(k==='a'||e.key==='ArrowLeft')keys.left=1;if(k==='d'||e.key==='ArrowRight')keys.right=1;if(e.code==='Space'){e.preventDefault();doJump();}if(k==='f'||k==='j')triggerSlash();});
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')keys.up=0;if(k==='s'||e.key==='ArrowDown')keys.down=0;if(k==='a'||e.key==='ArrowLeft')keys.left=0;if(k==='d'||e.key==='ArrowRight')keys.right=0;});
   [['btnUp','up'],['btnDown','down'],['btnLeft','left'],['btnRight','right']].forEach(([id,p])=>{
     const el=document.getElementById(id);el.onpointerdown=e=>{e.preventDefault();keys[p]=1;};el.onpointerup=el.onpointerleave=el.onpointercancel=()=>{keys[p]=0;};
@@ -334,27 +424,33 @@
 
   function hitX(){for(const b of colliders)if(pos.y+2.2>b.minY&&pos.y<b.maxY&&pos.x+hw>b.minX&&pos.x-hw<b.maxX&&pos.z+hd>b.minZ&&pos.z-hd<b.maxZ)pos.x=pos.x<(b.minX+b.maxX)/2?b.minX-hw:b.maxX+hw;}
   function hitZ(){for(const b of colliders)if(pos.y+2.2>b.minY&&pos.y<b.maxY&&pos.x+hw>b.minX&&pos.x-hw<b.maxX&&pos.z+hd>b.minZ&&pos.z-hd<b.maxZ)pos.z=pos.z<(b.minZ+b.maxZ)/2?b.minZ-hd:b.maxZ+hd;}
-  function anim(ch,mv,gr,dt){
+  function anim(ch,mv,gr,dt,slashing=false){
     if(!gr){ch.ll.rotation.x=-.45;ch.rl.rotation.x=.35;ch.la.rotation.x=.6;ch.ra.rotation.x=.6;}
-    else if(mv){ch.cycle+=dt*11;const s=Math.sin(ch.cycle)*.65;ch.ll.rotation.x=s;ch.rl.rotation.x=-s;ch.la.rotation.x=-s*.8;ch.ra.rotation.x=s*.8;}
-    else{ch.ll.rotation.x*=.8;ch.rl.rotation.x*=.8;ch.la.rotation.x*=.8;ch.ra.rotation.x*=.8;}
+    else if(mv){ch.cycle+=dt*11;const s=Math.sin(ch.cycle)*.65;ch.ll.rotation.x=s;ch.rl.rotation.x=-s;ch.la.rotation.x=-s*.8;ch.ra.rotation.x=slashing?-1.3:s*.8;}
+    else{ch.ll.rotation.x*=.8;ch.rl.rotation.x*=.8;ch.la.rotation.x*=.8;ch.ra.rotation.x=slashing?-1.3:ch.ra.rotation.x*.8;}
   }
 
   let prev=performance.now(),lastSend=0;
   function loop(now){
     requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;
-    for(const c of coins){if(c.done)continue;c.m.rotation.y+=dt*2.5;const dx=pos.x-c.pos.x,dy=(pos.y+1.4)-c.pos.y,dz=pos.z-c.pos.z;if(dx*dx+dy*dy+dz*dz<2.7){c.done=true;c.m.visible=false;coinCount++;refreshHud();}}
+    if(slashTimer>0)slashTimer=Math.max(0,slashTimer-dt);
+    if(slashCooldown>0)slashCooldown=Math.max(0,slashCooldown-dt);
+
+    if(gameMode==='platform'){
+      for(const c of coins){if(c.done)continue;c.m.rotation.y+=dt*2.5;const dx=pos.x-c.pos.x,dy=(pos.y+1.4)-c.pos.y,dz=pos.z-c.pos.z;if(dx*dx+dy*dy+dz*dz<2.7){c.done=true;c.m.visible=false;coinCount++;refreshHud();}}
+    }
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
     let wx=(keys.up-keys.down)*fx+(keys.right-keys.left)*rx,wz=(keys.up-keys.down)*fz+(keys.right-keys.left)*rz;
     const len=Math.hypot(wx,wz),mv=len>.001;
     if(mv){wx/=len;wz/=len;pos.x+=wx*spd*dt;hitX();pos.z+=wz*spd*dt;hitZ();myChar.g.rotation.y=Math.atan2(wx,wz);}
     const py=pos.y;velY-=grav*dt;pos.y+=velY*dt;onGround=false;
     for(const b of colliders)if(pos.x+hw>b.minX&&pos.x-hw<b.maxX&&pos.z+hd>b.minZ&&pos.z-hd<b.maxZ&&velY<=0&&py>=b.maxY-.15&&pos.y<=b.maxY){
-      pos.y=b.maxY;velY=0;onGround=true;if(b.cp){checkpoint.copy(b.cp);gotCp=true;}if(b.stage){stageTxt=b.stage;refreshHud();}else if(gotCp){stageTxt='ด่าน: โซนหลังเช็กพอยต์';refreshHud();}
+      pos.y=b.maxY;velY=0;onGround=true;
+      if(gameMode==='platform'){if(b.cp){checkpoint.copy(b.cp);gotCp=true;}if(b.stage){stageTxt=b.stage;refreshHud();}else if(gotCp){stageTxt='ด่าน: โซนหลังเช็กพอยต์';refreshHud();}}
     }
-    if(pos.y<-16)respawn();
-    myChar.g.position.copy(pos);anim(myChar,mv,onGround,dt);
-    remotes.forEach(e=>{if(e.ch.tPos)e.ch.g.position.lerp(e.ch.tPos,Math.min(1,dt*14));e.ch.g.rotation.y=e.ch.tYaw;anim(e.ch,e.mv,e.gr,dt);});
+    if(pos.y<-16)resetStatsAndPos();
+    myChar.g.position.copy(pos);anim(myChar,mv,onGround,dt,slashTimer>0);
+    remotes.forEach(e=>{if(e.ch.tPos)e.ch.g.position.lerp(e.ch.tPos,Math.min(1,dt*14));e.ch.g.rotation.y=e.ch.tYaw;anim(e.ch,e.mv,e.gr,dt,false);});
     if(now-lastSend>65){
       lastSend=now;
       const pkt={type:'state',id:(peer&&peer.id)||'local',name:currentId||'ผู้เยี่ยมชม',outfit:{...outfit},x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),rotY:+myChar.g.rotation.y.toFixed(2),moving:mv,grounded:onGround};
