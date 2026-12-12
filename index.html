@@ -98,7 +98,7 @@
 <div id="errBox"></div>
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
- <script>
+<script>
 (function(){
   const errBox=document.getElementById('errBox');
   if(typeof THREE==='undefined'||typeof Peer==='undefined'){errBox.style.display='block';errBox.textContent='โหลด Three.js หรือ PeerJS ไม่สำเร็จ';return;}
@@ -108,9 +108,33 @@
   const defaultOutfit=()=>({head:'#fde047',torso:'#2563eb',arms:'#fde047',legs:'#1e293b'});
 
   let authTab='login',currentId=null,selectedPart='head',outfit=defaultOutfit(),isInRoom=false;
+  let memAccounts={};
 
-  const loadAcc=()=>{try{return JSON.parse(localStorage.getItem(ACC_KEY)||'{}');}catch(_){return{};}};
-  const saveAcc=o=>{try{localStorage.setItem(ACC_KEY,JSON.stringify(o));}catch(_){}};
+  function readStore(k){
+    try{const v=localStorage.getItem(k);if(v)return v;}catch(_){}
+    try{const v=sessionStorage.getItem(k);if(v)return v;}catch(_){}
+    return null;
+  }
+  function writeStore(k,v){
+    try{localStorage.setItem(k,v);}catch(_){}
+    try{sessionStorage.setItem(k,v);}catch(_){}
+  }
+  function clearStore(k){
+    try{localStorage.removeItem(k);}catch(_){}
+    try{sessionStorage.removeItem(k);}catch(_){}
+  }
+
+  function loadAcc(){
+    try{
+      const raw=readStore(ACC_KEY);
+      if(raw){memAccounts={...memAccounts,...JSON.parse(raw)};}
+    }catch(_){}
+    return memAccounts;
+  }
+  function saveAcc(o){
+    memAccounts={...o};
+    writeStore(ACC_KEY,JSON.stringify(memAccounts));
+  }
   function renderSaved(){const n=Object.keys(loadAcc());document.getElementById('savedIdsBox').textContent=n.length?('ID ในเครื่องนี้: '+n.join(', ')):'ID ในเครื่องนี้: ยังไม่มี';}
 
   document.querySelectorAll('.part-btn').forEach(btn=>{
@@ -144,7 +168,7 @@
   function setSession(name,save){
     currentId=name;const a=loadAcc();
     outfit=(a[name]&&a[name].outfit)?{...defaultOutfit(),...a[name].outfit}:defaultOutfit();
-    if(save)try{localStorage.setItem(SES_KEY,name);}catch(_){}
+    if(save)writeStore(SES_KEY,name);
     activeIdLabel.textContent=name;authOverlay.style.display='none';lobbyOverlay.style.display='flex';
     renderColors();applyChar(myChar,currentId,outfit);
   }
@@ -156,7 +180,7 @@
     else{if(!a[name])return void(authMsg.textContent='ไม่พบ ID "'+name+'"');if(a[name].pass!==pass)return void(authMsg.textContent='รหัสผ่านไม่ถูกต้อง');setSession(name,true);}
   };
   window.logoutCurrentId=()=>{
-    cleanupNet();currentId=null;isInRoom=false;outfit=defaultOutfit();try{localStorage.removeItem(SES_KEY);}catch(_){}
+    cleanupNet();currentId=null;isInRoom=false;outfit=defaultOutfit();clearStore(SES_KEY);
     checkpoint=spawnPos.clone();gotCp=false;pos.copy(spawnPos);velY=0;
     hud.style.display='none';controls.style.display='none';lobbyOverlay.style.display='none';authOverlay.style.display='flex';
     idPassInput.value='';authMsg.textContent='ออกจาก ID แล้ว สามารถเข้าสู่ระบบ ID ใหม่ได้';renderSaved();
@@ -219,7 +243,6 @@
     g.add(makeTag(name));scene.add(g);
     return{g,mats,la,ra,ll,rl,cycle:0,tPos:null,tYaw:0};
   }
-
   const myChar=makeChar('Sisbaw',outfit),remotes=new Map();
   function applyChar(ch,name,cfg){
     const o={...defaultOutfit(),...(cfg||{})};
@@ -325,7 +348,7 @@
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 
   renderSaved();renderColors();
-  let savedSes=null;try{savedSes=localStorage.getItem(SES_KEY);}catch(_){}
+  const savedSes=readStore(SES_KEY);
   if(savedSes&&loadAcc()[savedSes])setSession(savedSes,false);
   requestAnimationFrame(loop);
 })();
