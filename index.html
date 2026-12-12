@@ -19,6 +19,7 @@
   .field{margin-top:10px}.field label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px}
   .field input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #475569;background:#020617;color:#fff;font-size:14px;user-select:text;-webkit-user-select:text}
   .btn-main{width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#10b981;color:#052e16;font-weight:900;font-size:14px;cursor:pointer}
+  .btn-guest{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:800;font-size:13px;cursor:pointer}
   #authMsg,#netStatus{min-height:18px;font-size:12px;text-align:center;margin-top:8px}
   #authMsg{color:#fca5a5}#netStatus{color:#fbbf24}
   .saved{margin-top:10px;padding:8px 10px;border-radius:12px;background:#020617;border:1px solid #1e293b;font-size:11px;color:#94a3b8}
@@ -57,6 +58,7 @@
     <div class="field"><label>ชื่อ ID</label><input id="idNameInput" maxlength="16" placeholder="เช่น SisbawHero"></div>
     <div class="field"><label>รหัสผ่าน</label><input id="idPassInput" type="password" maxlength="24" placeholder="ตั้งหรือกรอกรหัสผ่าน..."></div>
     <button class="btn-main" id="authSubmitBtn" onclick="submitAuth()">เข้าสู่ระบบ ID</button>
+    <button class="btn-guest" id="guestPlayBtn" onclick="playAsGuest()">เข้าเล่นเลย (ผู้เยี่ยมชม • สุ่มสี • แต่งตัวไม่ได้)</button>
     <div id="authMsg"></div>
     <div class="saved" id="savedIdsBox">ID ในเครื่องนี้: ยังไม่มี</div>
   </div>
@@ -106,8 +108,10 @@
   const ACC_KEY='sisbaw_accounts_v3',SES_KEY='sisbaw_session_v3';
   const COLORS=['#fde047','#2563eb','#ef4444','#10b981','#f97316','#a855f7','#ec4899','#1e293b','#f8fafc','#06b6d4','#84cc16','#64748b'];
   const defaultOutfit=()=>({head:'#fde047',torso:'#2563eb',arms:'#fde047',legs:'#1e293b'});
+  const pickRand=()=>COLORS[Math.floor(Math.random()*COLORS.length)];
+  const randomOutfit=()=>({head:pickRand(),torso:pickRand(),arms:pickRand(),legs:pickRand()});
 
-  let authTab='login',currentId=null,selectedPart='head',outfit=defaultOutfit(),isInRoom=false;
+  let authTab='login',currentId=null,isGuest=false,selectedPart='head',outfit=defaultOutfit(),isInRoom=false;
   let memAccounts={};
 
   function readStore(k){
@@ -139,6 +143,7 @@
 
   document.querySelectorAll('.part-btn').forEach(btn=>{
     btn.onclick=()=>{
+      if(isGuest)return;
       selectedPart=btn.dataset.part;
       document.querySelectorAll('.part-btn').forEach(b=>b.classList.toggle('active',b.dataset.part===selectedPart));
       renderColors();
@@ -147,17 +152,19 @@
 
   function renderColors(){
     const g=document.getElementById('colorGrid'),note=document.getElementById('dressLockNote');
-    note.textContent=isInRoom?'🔒 กำลังอยู่ในห้องออนไลน์ — ต้องออกจากห้องก่อนจึงจะแต่งตัวได้':'✨ อยู่นอกห้อง — เลือกสีให้ "'+({head:'หัว',torso:'ลำตัว',arms:'แขน',legs:'ขา'})[selectedPart]+'"';
+    const locked=isInRoom||isGuest;
+    if(isGuest)note.textContent='🚫 ผู้เยี่ยมชมแต่งตัวไม่ได้ (สุ่มสีตัวละครให้แล้ว)';
+    else note.textContent=isInRoom?'🔒 กำลังอยู่ในห้องออนไลน์ — ต้องออกจากห้องก่อนจึงจะแต่งตัวได้':'✨ อยู่นอกห้อง — เลือกสีให้ "'+({head:'หัว',torso:'ลำตัว',arms:'แขน',legs:'ขา'})[selectedPart]+'"';
     g.innerHTML='';
     const activeHex=(outfit[selectedPart]||'').toLowerCase();
     COLORS.forEach(hex=>{
       const b=document.createElement('button');b.type='button';
       b.className='swatch'+(hex.toLowerCase()===activeHex?' active':'');
-      b.style.background=hex;b.disabled=isInRoom;
+      b.style.background=hex;b.disabled=locked;
       b.onclick=()=>{
-        if(isInRoom)return;
+        if(locked)return;
         outfit[selectedPart]=hex;
-        const a=loadAcc();if(currentId&&a[currentId]){a[currentId].outfit={...outfit};saveAcc(a);}
+        const a=loadAcc();if(currentId&&!isGuest&&a[currentId]){a[currentId].outfit={...outfit};saveAcc(a);}
         renderColors();applyChar(myChar,currentId||'Sisbaw',outfit);
       };
       g.appendChild(b);
@@ -166,12 +173,24 @@
 
   window.switchAuthTab=t=>{authTab=t;tabLogin.classList.toggle('active',t==='login');tabRegister.classList.toggle('active',t==='register');authSubmitBtn.textContent=t==='login'?'เข้าสู่ระบบ ID':'สร้าง ID ใหม่';authMsg.textContent='';};
   function setSession(name,save){
-    currentId=name;const a=loadAcc();
+    isGuest=false;currentId=name;const a=loadAcc();
     outfit=(a[name]&&a[name].outfit)?{...defaultOutfit(),...a[name].outfit}:defaultOutfit();
     if(save)writeStore(SES_KEY,name);
     activeIdLabel.textContent=name;authOverlay.style.display='none';lobbyOverlay.style.display='flex';
     renderColors();applyChar(myChar,currentId,outfit);
   }
+  window.playAsGuest=()=>{
+    cleanupNet();
+    isGuest=true;
+    currentId='ผู้เยี่ยมชม';
+    outfit=randomOutfit();
+    clearStore(SES_KEY);
+    activeIdLabel.textContent='ผู้เยี่ยมชม';
+    authOverlay.style.display='none';
+    renderColors();
+    applyChar(myChar,'ผู้เยี่ยมชม',outfit);
+    enterWorld('Sisbaw • ผู้เยี่ยมชม (นอกห้อง)',false);
+  };
   window.submitAuth=()=>{
     const name=idNameInput.value.trim(),pass=idPassInput.value;
     if(!name||!pass)return void(authMsg.textContent='กรุณากรอกชื่อ ID และรหัสผ่าน');
@@ -180,10 +199,10 @@
     else{if(!a[name])return void(authMsg.textContent='ไม่พบ ID "'+name+'"');if(a[name].pass!==pass)return void(authMsg.textContent='รหัสผ่านไม่ถูกต้อง');setSession(name,true);}
   };
   window.logoutCurrentId=()=>{
-    cleanupNet();currentId=null;isInRoom=false;outfit=defaultOutfit();clearStore(SES_KEY);
+    cleanupNet();currentId=null;isGuest=false;isInRoom=false;outfit=defaultOutfit();clearStore(SES_KEY);
     checkpoint=spawnPos.clone();gotCp=false;pos.copy(spawnPos);velY=0;
     hud.style.display='none';controls.style.display='none';lobbyOverlay.style.display='none';authOverlay.style.display='flex';
-    idPassInput.value='';authMsg.textContent='ออกจาก ID แล้ว สามารถเข้าสู่ระบบ ID ใหม่ได้';renderSaved();
+    idPassInput.value='';authMsg.textContent='ออกจาก ID แล้ว สามารถเข้าสู่ระบบ ID ใหม่หรือเข้าเล่นเลยได้';renderSaved();
   };
 
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x0ea5e9);scene.fog=new THREE.Fog(0x0ea5e9,45,130);
@@ -216,7 +235,7 @@
   function makeTag(txt){
     const cv=document.createElement('canvas');cv.width=256;cv.height=64;const ctx=cv.getContext('2d');
     ctx.fillStyle='rgba(15,23,42,.82)';ctx.beginPath();ctx.roundRect(12,10,232,44,14);ctx.fill();
-    ctx.font='bold 24px sans-serif';ctx.fillStyle='#f8fafc';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt||'Sisbaw',128,33);
+    ctx.font='bold 24px sans-serif';ctx.fillStyle='#f8fafc';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt||'ผู้เยี่ยมชม',128,33);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
     sp.scale.set(2.4,.6,1);sp.position.set(0,3.25,0);return sp;
   }
@@ -243,14 +262,14 @@
     g.add(makeTag(name));scene.add(g);
     return{g,mats,la,ra,ll,rl,cycle:0,tPos:null,tYaw:0};
   }
-  const myChar=makeChar('Sisbaw',outfit),remotes=new Map();
+  const myChar=makeChar('ผู้เยี่ยมชม',outfit),remotes=new Map();
   function applyChar(ch,name,cfg){
     const o={...defaultOutfit(),...(cfg||{})};
     ch.mats.head.color.set(o.head);
     ch.mats.torso.color.set(o.torso);
     ch.mats.arms.color.set(o.arms);
     ch.mats.legs.color.set(o.legs);
-    const old=ch.g.children.find(x=>x.isSprite);if(old)ch.g.remove(old);ch.g.add(makeTag(name||'Sisbaw'));
+    const old=ch.g.children.find(x=>x.isSprite);if(old)ch.g.remove(old);ch.g.add(makeTag(name||'ผู้เยี่ยมชม'));
   }
 
   let peer=null,isHost=false,roomLbl='Sisbaw • นอกห้อง',hostConns=new Map(),clientConn=null;
@@ -260,14 +279,14 @@
     if(clientConn){try{clientConn.close();}catch(_){}clientConn=null;}
     if(peer){try{peer.destroy();}catch(_){}peer=null;}
     remotes.forEach(e=>scene.remove(e.ch.g));remotes.clear();
-    isHost=false;isInRoom=false;roomLbl='Sisbaw • นอกห้อง';renderColors();updateRoomHud();
+    isHost=false;isInRoom=false;roomLbl=isGuest?'Sisbaw • ผู้เยี่ยมชม':'Sisbaw • นอกห้อง';renderColors();updateRoomHud();
   }
   const bcast=(p,skip=null)=>hostConns.forEach((c,pid)=>{if(pid!==skip&&c.open)try{c.send(p);}catch(_){}});
   function applyRemote(m){
     if(!m||!m.id||m.id===(peer&&peer.id))return;
     const sig=JSON.stringify({n:m.name,o:m.outfit});
     let e=remotes.get(m.id);
-    if(!e){e={ch:makeChar(m.name||'Player',m.outfit),mv:false,gr:true,sig};remotes.set(m.id,e);updateRoomHud();}
+    if(!e){e={ch:makeChar(m.name||'ผู้เยี่ยมชม',m.outfit),mv:false,gr:true,sig};remotes.set(m.id,e);updateRoomHud();}
     else if(e.sig!==sig){e.sig=sig;applyChar(e.ch,m.name,m.outfit);}
     e.ch.tPos=new THREE.Vector3(m.x,m.y,m.z);e.ch.tYaw=m.rotY||0;e.mv=!!m.moving;e.gr=m.grounded!==false;
   }
@@ -294,7 +313,7 @@
     peer.on('open',()=>{clientConn=peer.connect('sisbaw-'+code,{reliable:true});clientConn.on('open',()=>enterWorld('ห้อง '+code,true));clientConn.on('data',d=>{if(!d)return;if(d.type==='state')applyRemote(d);else if(d.type==='leave')dropRemote(d.id);});clientConn.on('close',()=>{isInRoom=false;renderColors();stageTxt='การเชื่อมต่อห้องหลุด';refreshHud();});});
     peer.on('error',e=>netStatus.textContent='เข้าไม่ได้: '+(e&&e.type||'error'));
   };
-  enterSoloBtn.onclick=()=>{if(currentId){cleanupNet();enterWorld('Sisbaw • นอกห้อง',false);}};
+  enterSoloBtn.onclick=()=>{if(currentId){cleanupNet();enterWorld(isGuest?'Sisbaw • ผู้เยี่ยมชม':'Sisbaw • นอกห้อง',false);}};
   openLobbyBtn.onclick=()=>{if(currentId){renderColors();lobbyOverlay.style.display='flex';}};
 
   const pos=spawnPos.clone();let velY=0,onGround=false,yaw=0,pitch=.35;
@@ -338,7 +357,7 @@
     remotes.forEach(e=>{if(e.ch.tPos)e.ch.g.position.lerp(e.ch.tPos,Math.min(1,dt*14));e.ch.g.rotation.y=e.ch.tYaw;anim(e.ch,e.mv,e.gr,dt);});
     if(now-lastSend>65){
       lastSend=now;
-      const pkt={type:'state',id:(peer&&peer.id)||'local',name:currentId||'Sisbaw',outfit:{...outfit},x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),rotY:+myChar.g.rotation.y.toFixed(2),moving:mv,grounded:onGround};
+      const pkt={type:'state',id:(peer&&peer.id)||'local',name:currentId||'ผู้เยี่ยมชม',outfit:{...outfit},x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),rotY:+myChar.g.rotation.y.toFixed(2),moving:mv,grounded:onGround};
       if(isHost)bcast(pkt);else if(clientConn&&clientConn.open)try{clientConn.send(pkt);}catch(_){}
     }
     const dist=9.5;
