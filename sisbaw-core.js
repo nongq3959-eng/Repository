@@ -165,7 +165,7 @@
     lobbyOverlay.style.display='none';wardrobeOverlay.style.display='none';
     hud.style.display='flex';controls.style.display='flex';
     setupArena();updateRoomHud();
-      }
+  }
     const keys={up:0,down:0,left:0,right:0},hw=.45,hd=.35,spd=8.0,jmp=11.8,grav=28;
   function resetPlayer(){hp=100;kills=0;checkpoint=spawnPos.clone();gotCp=false;pos.copy(spawnPos);velY=0;onGround=false;refreshHud();}
   respawnBtn.onclick=resetPlayer;
@@ -286,8 +286,18 @@
     renderer.setSize(innerWidth,innerHeight);
   });
 
-  window.SisbawGame={applyLocalChar:(n,o)=>applyChar(myChar,n,o),enterWorld,clearRemotes,dropRemote,applyRemote,updateRoomHud,onHit,addKill,setDisconnectMsg,resetPlayer};
-  window.SisbawCore.init();
+  window.SisbawGame={
+    applyLocalChar:(n,o)=>applyChar(myChar,n,o),
+    enterWorld,
+    clearRemotes,
+    dropRemote,
+    applyRemote,
+    updateRoomHud,
+    onHit,
+    addKill,
+    setDisconnectMsg,
+    resetPlayer
+  };
   requestAnimationFrame(loop);
 })();
-    
+      
