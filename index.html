@@ -27,9 +27,14 @@
   .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:7px}
   .sw{height:24px;border-radius:7px;border:2px solid transparent;cursor:pointer}.sw.on{border-color:#fff}.sw:disabled{opacity:.35;cursor:not-allowed}
   #msg,#net{min-height:15px;font-size:11px;text-align:center;margin-top:6px;color:#fbbf24}#msg{color:#fca5a5}
-  #hud{position:fixed;top:10px;left:10px;right:10px;z-index:10;display:none;justify-content:space-between;gap:8px;pointer-events:none}
+  #hud{position:fixed;top:10px;left:10px;right:10px;z-index:10;display:none;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
   .pill{background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.35);padding:7px 10px;border-radius:11px;font-size:11px}
+  .rightHud{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   .hbtns{display:flex;gap:6px;pointer-events:auto}.sb{background:#1e293b;color:#fff;border:1px solid #64748b;padding:7px 9px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer}
+  #hpUi{width:168px;background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.4);border-radius:11px;padding:7px 9px}
+  #hpTop{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px}
+  #hpTrack{width:100%;height:11px;background:#020617;border:1px solid #475569;border-radius:999px;overflow:hidden}
+  #hpFill{width:100%;height:100%;background:#22c55e;transition:width .16s ease,background-color .16s ease}
   #chatBox{position:fixed;top:76px;left:10px;width:255px;max-width:68vw;z-index:12;display:none;flex-direction:column;gap:5px;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.35);border-radius:12px;padding:8px;touch-action:auto}
   #chatLog{max-height:92px;overflow-y:auto;font-size:11px;line-height:1.35;display:flex;flex-direction:column;gap:3px;user-select:text;-webkit-user-select:text}
   .cLine{word-break:break-word}.cWho{color:#38bdf8;font-weight:800}
@@ -81,7 +86,13 @@
 
 <div id="hud">
   <div class="pill"><div id="rBadge"><b>นอกห้อง</b> • คน: <span id="pCnt">1</span></div><div id="sBadge" style="color:#fbbf24;margin-top:2px">พร้อมเล่น</div></div>
-  <div class="hbtns"><button class="sb" onclick="resetPos()">เกิดใหม่</button><button class="sb" onclick="openLobby()">เมนู/ห้อง</button></div>
+  <div class="rightHud">
+    <div class="hbtns"><button class="sb" onclick="resetPos()">เกิดใหม่</button><button class="sb" onclick="openLobby()">เมนู/ห้อง</button></div>
+    <div id="hpUi">
+      <div id="hpTop"><span>❤️ เลือด</span><span id="hpTxt">100/100</span></div>
+      <div id="hpTrack"><div id="hpFill"></div></div>
+    </div>
+  </div>
 </div>
 
 <div id="chatBox">
@@ -154,10 +165,21 @@
   const cols3=[],coins=[],zombies=[],spawn=new THREE.Vector3(0,0,6);
   let stTxt='ด่าน: จุดเริ่มต้น',cGot=0,hp=100,kills=0,zKills=0,slT=0,slC=0,zSpawnT=0;
 
+  function refHpUi(){
+    const cur=Math.max(0,Math.min(100,Math.round(hp)));
+    hpTxt.textContent=`${cur}/100`;
+    hpFill.style.width=`${cur}%`;
+    if(cur<=0)hpFill.style.backgroundColor='#090d16';
+    else if(cur<=25)hpFill.style.backgroundColor='#ef4444';
+    else if(cur<=50)hpFill.style.backgroundColor='#eab308';
+    else hpFill.style.backgroundColor='#22c55e';
+  }
+
   function refHud(){
     if(S.mode==='zombie')sBadge.textContent=`${stTxt} • HP:${hp} • ซอมบี้:${zombies.length} • กำจัด:${zKills}`;
     else if(S.mode==='sword')sBadge.textContent=`${stTxt} • HP:${hp} • ชนะ:${kills}`;
     else sBadge.textContent=`${stTxt} • เหรียญ:${cGot}/${coins.length}`;
+    refHpUi();
   }
   function addP3(x,y,z,w,h,d,hex,st=null){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:hex,roughness:.65}));m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;grp.add(m);cols3.push({minX:x-w/2,maxX:x+w/2,minY:y-h/2,maxY:y+h/2,minZ:z-d/2,maxZ:z+d/2,st});}
 
@@ -190,13 +212,12 @@
       addP3(-8,1.2,-6,6,1,6,0x16a34a);addP3(8,1.2,-6,6,1,6,0x15803d);addP3(0,2.2,-12,7,1,7,0x4d7c0f);
       spawnZombie();spawnZombie();spawnZombie();
     } else if(S.mode==='sword'){
-      /* ข้อความลับในโค้ดโหมดสู้ดาบ: เกาะลับอยู่ทางซ้าย ขวา และด้านหลัง โดดข้ามไปฟันกันให้ยับ! */
+   /* ข้อความลับในโค้ดโหมดสู้ดาบ: เกาะลับอยู่ทางซ้าย ขวา และด้านหลัง โดดข้ามไปฟันกันให้ยับ! */
       slashBtn.style.display='inline-flex';stTxt='⚔️ สนามดาบหลายเกาะ';
       addP3(0,-1,0,26,2,26,0x334155,'⚔️ ลานหลักสู้ดาบ');
       addP3(-8,1.2,-6,6,1,6,0xef4444,'⚔️ แท่นแดง');
       addP3(8,1.2,-6,6,1,6,0x3b82f6,'⚔️ แท่นน้ำเงิน');
       addP3(0,2.2,-12,7,1,7,0xf59e0b,'⚔️ แท่นทอง');
-        // เกาะเพิ่มใหม่ในโหมดสู้ด้วยดาบ
       addP3(-23,1.4,0,10,1.4,10,0x10b981,'🏝️ เกาะมรกตฝั่งซ้าย');
       addP3(23,1.4,0,10,1.4,10,0xa855f7,'🏝️ เกาะม่วงฝั่งขวา');
       addP3(0,2.4,-24,11,1.4,11,0x06b6d4,'🏝️ เกาะฟ้าด้านหลัง');
@@ -236,7 +257,17 @@
   const upCnt=()=>{pCnt.textContent=1+rem.size;};
   const bcast=(p,sk=null)=>S.hConns.forEach((c,id)=>{if(id!==sk&&c.open)try{c.send(p);}catch(_){}});
   function cleanNet(){S.hConns.forEach(c=>{try{c.close();}catch(_){}});S.hConns.clear();if(S.cConn){try{S.cConn.close();}catch(_){}S.cConn=null;}if(S.peer){try{S.peer.destroy();}catch(_){}S.peer=null;}rem.forEach(e=>sc.remove(e.ch.g));rem.clear();S.host=false;S.inRoom=false;S.rLbl=S.guest?'ผู้เยี่ยมชม':'นอกห้อง';refWard();rBadge.innerHTML=`<b>${S.rLbl}</b> • คน: <span id="pCnt">1</span>`;}
-  function onHit(dmg,att){if((S.mode!=='sword'&&S.mode!=='zombie')||hp<=0)return;hp=Math.max(0,hp-dmg);refHud();if(hp<=0){if(att&&S.cConn&&S.cConn.open)try{S.cConn.send({type:'ko',k:att});}catch(_){}if(att&&S.host)bcast({type:'ko',k:att});hp=100;pos.copy(spawn);vy=0;refHud();}}
+  function onHit(dmg,att){
+    if((S.mode!=='sword'&&S.mode!=='zombie')||hp<=0)return;
+    hp=Math.max(0,hp-dmg);refHud();
+    if(hp<=0){
+      setTimeout(()=>{
+        if(att&&S.cConn&&S.cConn.open)try{S.cConn.send({type:'ko',k:att});}catch(_){}
+        if(att&&S.host)bcast({type:'ko',k:att});
+        hp=100;pos.copy(spawn);vy=0;refHud();
+      },220);
+    }
+  }
   function applyRem(m){if(!m||!m.id||m.id===(S.peer&&S.peer.id))return;const rm=(m.mode==='sword'||m.mode==='zombie')?m.mode:'platform',sig=m.name+'|'+JSON.stringify(m.outfit);let e=rem.get(m.id);if(!e){e={ch:makeChar(m.name||'ผู้เยี่ยมชม',m.outfit,rm!=='platform'),mv:false,gr:true,sig,m:rm};rem.set(m.id,e);upCnt();}else if(e.sig!==sig){e.sig=sig;applyChar(e.ch,m.name,m.outfit);}e.m=rm;e.ch.blade.visible=(rm!=='platform');e.ch.tPos=new THREE.Vector3(m.x,m.y,m.z);e.ch.tYaw=m.rotY||0;e.mv=!!m.moving;e.gr=m.grounded!==false;}
   const dropRem=id=>{const e=rem.get(id);if(e){sc.remove(e.ch.g);rem.delete(id);upCnt();}};
   function attHost(c){S.hConns.set(c.peer,c);upCnt();c.on('data',d=>{if(!d)return;if(d.type==='state'){const p={...d,id:c.peer};applyRem(p);bcast(p,c.peer);}else if(d.type==='chat'){pushChat(d.who,d.txt);bcast(d,c.peer);}else if(d.type==='hit'&&S.peer&&d.t===S.peer.id)onHit(d.dmg||25,c.peer);else if(d.type==='ko'&&S.peer&&d.k===S.peer.id){kills++;refHud();}else if(d.type==='ko'&&d.k)bcast(d,c.peer);});c.on('close',()=>{S.hConns.delete(c.peer);dropRem(c.peer);bcast({type:'leave',id:c.peer});});}
@@ -310,7 +341,7 @@
   }
   addEventListener('resize',()=>{ca.aspect=innerWidth/innerHeight;ca.updateProjectionMatrix();re.setSize(innerWidth,innerHeight);});
 
-  showSaved();refWard();
+  showSaved();refWard();refHpUi();
   const s=rS(SK);if(s&&loadA()[s])setSes(s,false);
   requestAnimationFrame(loop);
 })();
