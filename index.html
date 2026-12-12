@@ -17,7 +17,7 @@
   .tabs button.on,.modes button.on{background:#2563eb;border-color:#60a5fa;color:#fff}
   input{width:100%;margin-top:7px;padding:8px 10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;font-size:13px;user-select:text;-webkit-user-select:text}
   .btn{width:100%;margin-top:8px;padding:9px;border-radius:11px;border:none;font-weight:900;font-size:12px;cursor:pointer}
-  .g{background:#10b981;color:#052e16}.dk{background:#1e293b;color:#e2e8f0;border:1px solid #475569}.pu{background:#7c3aed;color:#fff;flex:1}.bl{background:#2563eb;color:#fff;flex:1}.gr{background:#059669;color:#fff}.am{background:#f59e0b;color:#090d16}.cy{background:#0c4a6e;color:#e0f2fe;border:1px solid #38bdf8}
+  .g{background:#10b981;color:#052e16}.dk{background:#1e293b;color:#e2e8f0;border:1px solid #475569}.pu{background:#7c3aed;color:#fff;flex:1}.bl{background:#2563eb;color:#fff;flex:1}.gr{background:#059669;color:#fff}.cy{background:#0c4a6e;color:#e0f2fe;border:1px solid #38bdf8}
   .bar{display:flex;justify-content:space-between;align-items:center;background:#020617;border:1px solid #334155;border-radius:10px;padding:7px 10px;font-size:12px}
   .out{background:#7f1d1d;color:#fecaca;border:1px solid #f87171;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer}
   #prevBox{width:100%;height:170px;border-radius:12px;background:#020617;border:1px solid #334155;overflow:hidden;margin-top:6px}
@@ -57,7 +57,6 @@
   <div class="row"><button class="btn bl" onclick="makePriv()">+ สร้างห้องส่วนตัว</button></div>
   <div class="row"><input id="codeIn" maxlength="5" placeholder="รหัส 5 ตัว" style="margin:0;text-transform:uppercase"><button class="btn gr" style="flex:0 0 82px;margin:0" onclick="joinPriv()">เข้าห้อง</button></div>
   <div id="net"></div>
-  <button class="btn am" onclick="enterGame(S.guest?'ผู้เยี่ยมชม (เดี่ยว)':'นอกห้อง (เดี่ยว)',false)">▶ เล่นเดี่ยว</button>
 </div></div>
 
 <div id="wardOv" class="ov"><div class="box">
@@ -146,9 +145,7 @@
       [[0,1.6,2],[0,2.2,-9],[4.5,3.4,-15],[0,4.6,-21],[0,7,-34]].forEach(([x,y,z])=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0xfde047,emissive:0xf59e0b,emissiveIntensity:.35}));m.position.set(x,y,z);grp.add(m);coins.push({m,p:new THREE.Vector3(x,y,z),d:false});});}
     syncBlades();refHud();
   }
-  window.setMode=m=>{S.mode=m==='sword'?'sword':'platform';mPlat.classList.toggle('on',S.mode==='platform');mSword.classList.toggle('on',S.mode==='sword');buildArena();};
-
-  // ออนไลน์ PeerJS (สาธารณะที่เดียว + ห้องส่วนตัว 5 ตัว)
+ // ออนไลน์ PeerJS (สาธารณะที่เดียว + ห้องส่วนตัว 5 ตัว)
   const upCnt=()=>{pCnt.textContent=1+rem.size;};
   const bcast=(p,sk=null)=>S.hConns.forEach((c,id)=>{if(id!==sk&&c.open)try{c.send(p);}catch(_){}});
   function cleanNet(){S.hConns.forEach(c=>{try{c.close();}catch(_){}});S.hConns.clear();if(S.cConn){try{S.cConn.close();}catch(_){}S.cConn=null;}if(S.peer){try{S.peer.destroy();}catch(_){}S.peer=null;}rem.forEach(e=>sc.remove(e.ch.g));rem.clear();S.host=false;S.inRoom=false;S.rLbl=S.guest?'ผู้เยี่ยมชม':'นอกห้อง';refWard();rBadge.innerHTML=`<b>${S.rLbl}</b> • คน: <span id="pCnt">1</span>`;}
