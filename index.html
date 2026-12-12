@@ -148,11 +148,21 @@
   function saveAcc(o){memAccounts={...o};writeStore(ACC_KEY,JSON.stringify(memAccounts));}
   function renderSaved(){const n=Object.keys(loadAcc());document.getElementById('savedIdsBox').textContent=n.length?('ID ในเครื่องนี้: '+n.join(', ')):'ID ในเครื่องนี้: ยังไม่มี';}
 
+  function updateAllBladesVisibility(){
+    const showSword=(gameMode==='sword');
+    myChar.blade.visible=showSword;
+    remotes.forEach(e=>{
+      const remoteHasSword=e.mode?e.mode==='sword':showSword;
+      e.ch.blade.visible=remoteHasSword;
+    });
+  }
+
   window.selectGameMode=m=>{
     gameMode=m==='sword'?'sword':'platform';
     gameModePlatform.classList.toggle('active',gameMode==='platform');
     gameModeSword.classList.toggle('active',gameMode==='sword');
     setupArenaForMode();
+    updateAllBladesVisibility();
   };
 
   document.querySelectorAll('.part-btn').forEach(btn=>{
@@ -255,6 +265,7 @@
         m.position.set(x,y,z);m.castShadow=true;arenaGroup.add(m);coins.push({m,pos:new THREE.Vector3(x,y,z),done:false});
       });
     }
+    updateAllBladesVisibility();
     refreshHud();
   }
 
@@ -270,7 +281,7 @@
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
     sp.scale.set(2.4,.6,1);sp.position.set(0,3.25,0);return sp;
   }
-  function makeChar(name,cfg){
+  function makeChar(name,cfg,showSword=false){
     const o={...defaultOutfit(),...(cfg||{})};
     const g=new THREE.Group();
     const mats={head:new THREE.MeshStandardMaterial({color:o.head}),torso:new THREE.MeshStandardMaterial({color:o.torso}),arms:new THREE.MeshStandardMaterial({color:o.arms}),legs:new THREE.MeshStandardMaterial({color:o.legs})};
@@ -282,13 +293,13 @@
     const la=piv(-.72,1.9);addBox(.4,1.0,.45,0,-.4,0,mats.arms,la);
     const ra=piv(.72,1.9);addBox(.4,1.0,.45,0,-.4,0,mats.arms,ra);
     const blade=new THREE.Mesh(new THREE.BoxGeometry(.14,1.75,.22),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:.6,roughness:.25}));
-    blade.position.set(0,-.85,.55);blade.rotation.x=Math.PI/2;ra.add(blade);
+    blade.position.set(0,-.85,.55);blade.rotation.x=Math.PI/2;blade.visible=!!showSword;ra.add(blade);
     const ll=piv(-.26,.9);addBox(.45,.9,.5,0,-.45,0,mats.legs,ll);
     const rl=piv(.26,.9);addBox(.45,.9,.5,0,-.45,0,mats.legs,rl);
     g.add(makeTag(name));scene.add(g);
-    return{g,mats,la,ra,ll,rl,cycle:0,tPos:null,tYaw:0};
+    return{g,mats,blade,la,ra,ll,rl,cycle:0,tPos:null,tYaw:0};
   }
-  const myChar=makeChar('ผู้เยี่ยมชม',outfit),remotes=new Map();
+  const myChar=makeChar('ผู้เยี่ยมชม',outfit,gameMode==='sword'),remotes=new Map();
   function applyChar(ch,name,cfg){
     const o={...defaultOutfit(),...(cfg||{})};
     ch.mats.head.color.set(o.head);ch.mats.torso.color.set(o.torso);ch.mats.arms.color.set(o.arms);ch.mats.legs.color.set(o.legs);
@@ -318,10 +329,17 @@
 
   function applyRemote(m){
     if(!m||!m.id||m.id===(peer&&peer.id))return;
+    const remoteMode=m.mode==='sword'?'sword':'platform';
     const sig=JSON.stringify({n:m.name,o:m.outfit});
     let e=remotes.get(m.id);
-    if(!e){e={ch:makeChar(m.name||'ผู้เยี่ยมชม',m.outfit),mv:false,gr:true,sig};remotes.set(m.id,e);updateRoomHud();}
-    else if(e.sig!==sig){e.sig=sig;applyChar(e.ch,m.name,m.outfit);}
+    if(!e){
+      e={ch:makeChar(m.name||'ผู้เยี่ยมชม',m.outfit,remoteMode==='sword'),mv:false,gr:true,sig,mode:remoteMode};
+      remotes.set(m.id,e);updateRoomHud();
+    } else if(e.sig!==sig){
+      e.sig=sig;applyChar(e.ch,m.name,m.outfit);
+    }
+    e.mode=remoteMode;
+    e.ch.blade.visible=(remoteMode==='sword');
     e.ch.tPos=new THREE.Vector3(m.x,m.y,m.z);e.ch.tYaw=m.rotY||0;e.mv=!!m.moving;e.gr=m.grounded!==false;
   }
   const dropRemote=id=>{const e=remotes.get(id);if(e){scene.remove(e.ch.g);remotes.delete(id);updateRoomHud();}};
@@ -342,7 +360,6 @@
     setupArenaForMode();updateRoomHud();
   }
 
-  // เซิร์ฟเวอร์สาธารณะที่เดียว (สร้างซ้ำไม่ได้ มีในตัวเกมให้กดเลือก)
   joinPublicBtn.onclick=()=>{
     if(!currentId)return;cleanupNet();netStatus.textContent='กำลังเข้าเซิร์ฟเวอร์สาธารณะ...';
     const tryAsHost=()=>{
@@ -453,7 +470,7 @@
     remotes.forEach(e=>{if(e.ch.tPos)e.ch.g.position.lerp(e.ch.tPos,Math.min(1,dt*14));e.ch.g.rotation.y=e.ch.tYaw;anim(e.ch,e.mv,e.gr,dt,false);});
     if(now-lastSend>65){
       lastSend=now;
-      const pkt={type:'state',id:(peer&&peer.id)||'local',name:currentId||'ผู้เยี่ยมชม',outfit:{...outfit},x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),rotY:+myChar.g.rotation.y.toFixed(2),moving:mv,grounded:onGround};
+      const pkt={type:'state',id:(peer&&peer.id)||'local',name:currentId||'ผู้เยี่ยมชม',mode:gameMode,outfit:{...outfit},x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),rotY:+myChar.g.rotation.y.toFixed(2),moving:mv,grounded:onGround};
       if(isHost)bcast(pkt);else if(clientConn&&clientConn.open)try{clientConn.send(pkt);}catch(_){}
     }
     const dist=9.5;
