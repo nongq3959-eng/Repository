@@ -89,7 +89,7 @@
     <button class="on" id="gPvp" onclick="setGunSub('pvp')">👥 ปกติยิงคน</button>
     <button id="gZom" onclick="setGunSub('zombie')">🧟 โหมดยิงซอมบี้</button>
   </div>
-  <button class="btn cy" id="wBtn" onclick="openWard()">🎨 แต่งตัว / ร้านค้า / คลัง</button>
+  <button class="btn cy" id="wBtn" onclick="openWard()">🎨 แต่งตัว / ร้านค้า / คลัง / ฉายา</button>
   <div class="row"><button class="btn pu" onclick="joinPub()">🌍 เซิร์ฟเวอร์สาธารณะ (ที่เดียว)</button></div>
   <div class="row"><button class="btn bl" onclick="makePriv()">+ สร้างห้องส่วนตัว</button></div>
   <div class="row"><input id="codeIn" maxlength="5" placeholder="รหัส 5 ตัว" style="margin:0;text-transform:uppercase"><button class="btn gr" style="flex:0 0 82px;margin:0" onclick="joinPriv()">เข้าห้อง</button></div>
@@ -104,7 +104,8 @@
   <div class="cols" id="cols"></div>
   <div class="wSubTabs">
     <button class="on" id="wTabShop" onclick="setWardTab('shop')">🛒 ร้านค้า (ฟรี)</button>
-    <button id="wTabInv" onclick="setWardTab('inv')">🎒 คลังของฉัน (<span id="invCnt">0</span>)</button>
+    <button id="wTabInv" onclick="setWardTab('inv')">🎒 คลัง (<span id="invCnt">0</span>)</button>
+    <button id="wTabTitle" onclick="setWardTab('title')">🏅 ฉายา</button>
   </div>
   <div class="itemList" id="itemList"></div>
   <button class="btn g" onclick="wardOv.style.display='none'">เสร็จสิ้น</button>
@@ -152,9 +153,10 @@
     {id:'gauntlet_or',name:'ปลอกแขนไฟ',slot:'arms',color:'#f97316',acc:'cuff'},
     {id:'boots_vi',name:'รองเท้าพลังม่วง',slot:'legs',color:'#a855f7',acc:'boot'}
   ];
-  const defO=()=>({head:'#fde047',torso:'#2563eb',arms:'#fde047',legs:'#1e293b',equipped:{}});
-  const randO=()=>({head:COLS[Math.random()*12|0],torso:COLS[Math.random()*12|0],arms:COLS[Math.random()*12|0],legs:COLS[Math.random()*12|0],equipped:{}});
-  const S={tab:'login',id:null,guest:false,part:'head',wardTab:'shop',inv:[],outfit:defO(),inRoom:false,mode:'platform',gunSub:'pvp',peer:null,host:false,rLbl:'นอกห้อง',hConns:new Map(),cConn:null};
+  const Z100_TITLE={id:'z100',name:'นักล่าซอมบี้ร้อยศพ',req:100};
+  const defO=()=>({head:'#fde047',torso:'#2563eb',arms:'#fde047',legs:'#1e293b',equipped:{},title:''});
+  const randO=()=>({head:COLS[Math.random()*12|0],torso:COLS[Math.random()*12|0],arms:COLS[Math.random()*12|0],legs:COLS[Math.random()*12|0],equipped:{},title:''});
+  const S={tab:'login',id:null,guest:false,part:'head',wardTab:'shop',inv:[],totalZKills:0,outfit:defO(),inRoom:false,mode:'platform',gunSub:'pvp',peer:null,host:false,rLbl:'นอกห้อง',hConns:new Map(),cConn:null};
   let mem={};
   const rS=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||null;}catch(_){try{return sessionStorage.getItem(k);}catch(__){return null;}}};
   const wS=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}try{sessionStorage.setItem(k,v);}catch(_){}};
@@ -163,7 +165,6 @@
   const saveA=o=>{mem={...o};wS(AK,JSON.stringify(mem));};
   const showSaved=()=>{const n=Object.keys(loadA());savedBox.textContent=n.length?'ID ในเครื่องนี้: '+n.join(', '):'ID ในเครื่องนี้: ยังไม่มี';};
 
-  // สร้างอุปกรณ์สมมาตรซ้าย-ขวาและกึ่งกลางแกน X = 0
   function buildAccMesh(acc,col){
     const m=new THREE.MeshStandardMaterial({color:col,roughness:.45});
     if(acc==='crown'){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.66,.22,.66),m);b.position.set(0,2.98,0);g.add(b);return g;}
@@ -186,7 +187,6 @@
     });
   }
 
-  // พรีวิว 3D สมมาตรในหน้าแต่งตัว
   const pSc=new THREE.Scene();pSc.background=new THREE.Color(0x020617);
   const pCa=new THREE.PerspectiveCamera(45,Math.max(1,prevBox.clientWidth)/Math.max(1,prevBox.clientHeight),.1,40);pCa.position.set(0,1.65,4.3);pCa.lookAt(0,1.5,0);
   const pRe=new THREE.WebGLRenderer({antialias:true});pRe.setSize(Math.max(1,prevBox.clientWidth),Math.max(1,prevBox.clientHeight));prevBox.appendChild(pRe.domElement);
@@ -207,14 +207,42 @@
     if(!S.id||S.guest)return;
     const a=loadA();
     if(a[S.id]){
-      a[S.id].outfit={...defO(),...S.outfit,equipped:{...(S.outfit.equipped||{})}};
+      a[S.id].outfit={...defO(),...S.outfit,equipped:{...(S.outfit.equipped||{})},title:S.outfit.title||''};
       a[S.id].inv=[...S.inv];
+      a[S.id].totalZKills=S.totalZKills;
       saveA(a);
     }
   }
 
+  function renderTitleTab(lock){
+    itemList.innerHTML='';
+    const unlocked=S.totalZKills>=Z100_TITLE.req;
+    const isEq=S.outfit.title===Z100_TITLE.id;
+    const card=document.createElement('div');card.className='itemCard';
+    const meta=document.createElement('div');meta.className='itemMeta';
+    const dot=document.createElement('div');dot.className='itemDot';dot.style.background=unlocked?'#f59e0b':'#334155';
+    const info=document.createElement('div');
+    info.innerHTML=`<b>🏅 ${Z100_TITLE.name}</b><br><span style="color:#94a3b8">ฆ่าซอมบี้ ${Math.min(S.totalZKills,Z100_TITLE.req)}/${Z100_TITLE.req} ตัว • ${unlocked?'ปลดล็อกแล้ว':'ยังไม่ปลดล็อก'}</span>`;
+    meta.append(dot,info);
+
+    const act=document.createElement('button');
+    act.type='button';
+    act.disabled=lock||!unlocked;
+    act.className='itemAct '+(isEq?'unEqB':'eqB');
+    act.textContent=!unlocked?'ล็อก':(isEq?'ถอดฉายา':'สวมใส่');
+    act.onclick=()=>{
+      if(lock||!unlocked)return;
+      S.outfit.title=isEq?'':Z100_TITLE.id;
+      persistAccData();
+      applyChar(me,S.id||'Sisbaw',S.outfit);
+      refWard();
+    };
+    card.append(meta,act);itemList.appendChild(card);
+  }
+
   function renderShopAndInv(lock){
     invCnt.textContent=S.inv.length;
+    if(S.wardTab==='title'){renderTitleTab(lock);return;}
     itemList.innerHTML='';
     const list=S.wardTab==='shop'
       ? SHOP_ITEMS.filter(it=>!S.inv.includes(it.id))
@@ -265,16 +293,17 @@
   }
 
   window.setWardTab=t=>{
-    S.wardTab=t==='inv'?'inv':'shop';
+    S.wardTab=(t==='inv'||t==='title')?t:'shop';
     wTabShop.classList.toggle('on',S.wardTab==='shop');
     wTabInv.classList.toggle('on',S.wardTab==='inv');
+    wTabTitle.classList.toggle('on',S.wardTab==='title');
     refWard();
   };
 
   function refWard(){
     const lock=S.inRoom||S.guest;
-    wBtn.disabled=lock;wBtn.textContent=S.guest?'🚫 ผู้เยี่ยมชมแต่งตัวไม่ได้':(S.inRoom?'🔒 อยู่ในห้อง (ออกห้องก่อนแต่งตัว)':'🎨 แต่งตัว / ร้านค้า / คลัง');
-    wNote.textContent=S.guest?'🚫 ผู้เยี่ยมชมแต่งตัวไม่ได้ (สุ่มสีให้แล้ว)':(lock?'🔒 ต้องออกจากห้องก่อน':'✨ กดซื้อของฟรีเข้าคลัง แล้วเลือกสวมใส่ได้');
+    wBtn.disabled=lock;wBtn.textContent=S.guest?'🚫 ผู้เยี่ยมชมแต่งตัวไม่ได้':(S.inRoom?'🔒 อยู่ในห้อง (ออกห้องก่อนแต่งตัว)':'🎨 แต่งตัว / ร้านค้า / คลัง / ฉายา');
+    wNote.textContent=S.guest?'🚫 ผู้เยี่ยมชมแต่งตัวไม่ได้ (สุ่มสีให้แล้ว)':(lock?'🔒 ต้องออกจากห้องก่อน':'✨ แต่งตัว ซื้อของฟรีเข้าคลัง หรือสวมใส่ฉายา');
     cols.innerHTML='';const cur=(S.outfit[S.part]||'').toLowerCase();
     COLS.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='sw'+(h.toLowerCase()===cur?' on':'');b.style.background=h;b.disabled=lock;
       b.onclick=()=>{if(lock)return;S.outfit[S.part]=h;persistAccData();syncP();applyChar(me,S.id||'Sisbaw',S.outfit);refWard();};cols.appendChild(b);});
@@ -288,13 +317,14 @@
   function setSes(n,save){
     S.guest=false;S.id=n;const a=loadA();
     const acc=a[n]||{};
-S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.equipped)||{})}};
+    S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.equipped)||{})},title:(acc.outfit&&acc.outfit.title)||''};
     S.inv=Array.isArray(acc.inv)?[...acc.inv]:[];
+    S.totalZKills=Number(acc.totalZKills||0);
     if(save)wS(SK,n);idLbl.textContent=n;authOv.style.display='none';lobbyOv.style.display='flex';refWard();applyChar(me,S.id,S.outfit);
   }
-  window.asGuest=()=>{cleanNet();S.guest=true;S.id='ผู้เยี่ยมชม';S.outfit=randO();S.inv=[];cS(SK);idLbl.textContent='ผู้เยี่ยมชม';authOv.style.display='none';refWard();applyChar(me,'ผู้เยี่ยมชม',S.outfit);enterGame('สาธารณะ (ที่เดียว)',false);};
-  window.doAuth=()=>{const n=inName.value.trim(),p=inPass.value;if(!n||!p)return void(msg.textContent='กรอกชื่อ ID และรหัสผ่าน');const a=loadA();if(S.tab==='register'){if(a[n])return void(msg.textContent='มี ID นี้แล้ว');a[n]={pass:p,outfit:defO(),inv:[]};saveA(a);showSaved();setSes(n,true);}else{if(!a[n])return void(msg.textContent='ไม่พบ ID นี้');if(a[n].pass!==p)return void(msg.textContent='รหัสผ่านผิด');setSes(n,true);}};
-  window.logout=()=>{cleanNet();S.id=null;S.guest=false;S.inRoom=false;S.outfit=defO();S.inv=[];cS(SK);resetPos();hud.style.display='none';chatBox.style.display='none';pad.style.display='none';lobbyOv.style.display='none';wardOv.style.display='none';authOv.style.display='flex';inPass.value='';showSaved();};
+  window.asGuest=()=>{cleanNet();S.guest=true;S.id='ผู้เยี่ยมชม';S.outfit=randO();S.inv=[];S.totalZKills=0;cS(SK);idLbl.textContent='ผู้เยี่ยมชม';authOv.style.display='none';refWard();applyChar(me,'ผู้เยี่ยมชม',S.outfit);enterGame('สาธารณะ (ที่เดียว)',false);};
+  window.doAuth=()=>{const n=inName.value.trim(),p=inPass.value;if(!n||!p)return void(msg.textContent='กรอกชื่อ ID และรหัสผ่าน');const a=loadA();if(S.tab==='register'){if(a[n])return void(msg.textContent='มี ID นี้แล้ว');a[n]={pass:p,outfit:defO(),inv:[],totalZKills:0};saveA(a);showSaved();setSes(n,true);}else{if(!a[n])return void(msg.textContent='ไม่พบ ID นี้');if(a[n].pass!==p)return void(msg.textContent='รหัสผ่านผิด');setSes(n,true);}};
+  window.logout=()=>{cleanNet();S.id=null;S.guest=false;S.inRoom=false;S.outfit=defO();S.inv=[];S.totalZKills=0;cS(SK);resetPos();hud.style.display='none';chatBox.style.display='none';pad.style.display='none';lobbyOv.style.display='none';wardOv.style.display='none';authOv.style.display='flex';inPass.value='';showSaved();};
 
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0ea5e9);sc.fog=new THREE.Fog(0x0ea5e9,45,130);
   const ca=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,220);
@@ -314,7 +344,7 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
     const short=String(text).slice(0,26);
     x.fillText(short,180,37);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
-    sp.scale.set(3.2,.64,1);sp.position.set(0,3.95,0);
+    sp.scale.set(3.2,.64,1);sp.position.set(0,4.25,0);
     return sp;
   }
 
@@ -348,9 +378,25 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
   }
   function addP3(x,y,z,w,h,d,hex,st=null){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:hex,roughness:.65}));m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;grp.add(m);cols3.push({minX:x-w/2,maxX:x+w/2,minY:y-h/2,maxY:y+h/2,minZ:z-d/2,maxZ:z+d/2,st});}
 
-  function makeTag(t){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.fillStyle='rgba(15,23,42,.82)';x.beginPath();x.roundRect(12,10,232,44,14);x.fill();x.font='bold 24px sans-serif';x.fillStyle='#f8fafc';x.textAlign='center';x.textBaseline='middle';x.fillText(t||'ผู้เยี่ยมชม',128,33);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));sp.scale.set(2.4,.6,1);sp.position.set(0,3.25,0);return sp;}
+  function makeTag(t,titleId){
+    const hasTitle=(titleId===Z100_TITLE.id);
+    const cv=document.createElement('canvas');cv.width=280;cv.height=hasTitle?86:64;const x=cv.getContext('2d');
+    x.fillStyle='rgba(15,23,42,.85)';x.beginPath();x.roundRect(12,8,256,hasTitle?70:48,14);x.fill();
+    x.textAlign='center';x.textBaseline='middle';
+    if(hasTitle){
+      x.font='bold 18px sans-serif';x.fillStyle='#fbbf24';
+      x.fillText(`🏅 ${Z100_TITLE.name}`,140,28);
+      x.font='bold 22px sans-serif';x.fillStyle='#f8fafc';
+      x.fillText(t||'ผู้เยี่ยมชม',140,56);
+    } else {
+      x.font='bold 24px sans-serif';x.fillStyle='#f8fafc';
+      x.fillText(t||'ผู้เยี่ยมชม',140,33);
+    }
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+    sp.scale.set(2.6,hasTitle?.82:.6,1);sp.position.set(0,hasTitle?3.38:3.25,0);sp.userData.isTag=true;
+    return sp;
+  }
 
-  // โครงสร้างตัวละคร 3D สมมาตรซ้าย-ขวาและศูนย์กลางแกน X = 0
   function makeChar(n,cfg,sw,gn){
     const o={...defO(),...(cfg||{})},g=new THREE.Group();
     const mats={head:new THREE.MeshStandardMaterial({color:o.head}),torso:new THREE.MeshStandardMaterial({color:o.torso}),arms:new THREE.MeshStandardMaterial({color:o.arms}),legs:new THREE.MeshStandardMaterial({color:o.legs})};
@@ -366,11 +412,18 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
     gun.position.set(0,-.72,.58);gun.visible=!!gn;ra.add(gun);
     const ll=piv(-.26,.9);box(.46,.9,.52,0,-.45,0,mats.legs,ll);
     const rl=piv(.26,.9);box(.46,.9,.52,0,-.45,0,mats.legs,rl);
-    g.add(makeTag(n));refreshGroupAcc(g,o.equipped);sc.add(g);
+    g.add(makeTag(n,o.title));refreshGroupAcc(g,o.equipped);sc.add(g);
     return{g,mats,blade,gun,la,ra,ll,rl,cyc:0,tPos:null,tYaw:0,bub:null,bubT:0};
   }
   const me=makeChar('ผู้เยี่ยมชม',S.outfit,false,false),rem=new Map();
-  function applyChar(ch,n,cfg){const o={...defO(),...(cfg||{})};ch.mats.head.color.set(o.head);ch.mats.torso.color.set(o.torso);ch.mats.arms.color.set(o.arms);ch.mats.legs.color.set(o.legs);refreshGroupAcc(ch.g,o.equipped);const old=ch.g.children.find(x=>x.isSprite&&x!==ch.bub);if(old)ch.g.remove(old);ch.g.add(makeTag(n||'ผู้เยี่ยมชม'));}
+  function applyChar(ch,n,cfg){
+    const o={...defO(),...(cfg||{})};
+    ch.mats.head.color.set(o.head);ch.mats.torso.color.set(o.torso);ch.mats.arms.color.set(o.arms);ch.mats.legs.color.set(o.legs);
+    refreshGroupAcc(ch.g,o.equipped);
+    const old=ch.g.children.find(x=>x.userData&&x.userData.isTag);
+    if(old)ch.g.remove(old);
+    ch.g.add(makeTag(n||'ผู้เยี่ยมชม',o.title));
+  }
   const hasBlade=()=>S.mode==='sword'||S.mode==='zombie';
   const hasGun=()=>S.mode==='gun';
   const syncWeapons=()=>{
@@ -395,7 +448,6 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
     drops.push({m,p:new THREE.Vector3(x,.55,z),heal:20});
   }
 
-  // ซอมบี้สมมาตรซ้าย-ขวาและศูนย์กลางแกน X = 0
   function spawnZombie(){
     const activeZ=(S.mode==='zombie')||(S.mode==='gun'&&S.gunSub==='zombie');
     if(!activeZ||zombies.length>=12)return;
@@ -417,6 +469,14 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
 
   function onZombieKilled(z){
     zKills++;
+    if(!S.guest){
+      S.totalZKills++;
+      persistAccData();
+      if(S.totalZKills===Z100_TITLE.req){
+        pushChat('ระบบ',`🏅 ปลดล็อกฉายา "${Z100_TITLE.name}" แล้ว! ไปสวมใส่ได้ที่หน้าแต่งตัว`);
+        showCharBubble(me,`ได้ฉายา ${Z100_TITLE.name}!`);
+      }
+    }
     if(Math.random()<.55)spawnHealDrop(z.g.position.x,z.g.position.z);
     const nextWave=Math.floor(zKills/10)+1;
     if(nextWave>wave){
@@ -536,7 +596,7 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
   function bindCli(c){c.on('data',d=>{if(!d)return;if(d.type==='state')applyRem(d);else if(d.type==='chat')pushChat(d.who,d.txt,d.senderId||null);else if(d.type==='leave')dropRem(d.id);else if(d.type==='hit'&&S.peer&&d.t===S.peer.id)onHit(d.dmg||20,d.a);else if(d.type==='ko'&&S.peer&&d.k===S.peer.id){kills++;refHud();}});c.on('close',()=>{S.inRoom=false;refWard();stTxt='หลุดจากห้อง';refHud();});}
   window.enterGame=(lbl,inR)=>{if(!S.id)return;S.inRoom=!!inR;refWard();S.rLbl=lbl;rBadge.innerHTML=`<b>${lbl}</b> • คน: <span id="pCnt">${1+rem.size}</span>`;applyChar(me,S.id,S.outfit);lobbyOv.style.display='none';wardOv.style.display='none';hud.style.display='flex';chatBox.style.display='flex';pad.style.display='flex';buildArena();};
 
-  window.joinPub=()=>{if(!S.id)return;cleanNet();net.textContent='กำลังเข้าเซิร์ฟเวอร์สาธารณะ...';S.host=true;S.peer=new Peer(PUB);S.peer.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));S.peer.on('connection',attHost);S.peer.on('error',e=>{if(e&&e.type==='unavailable-id'){try{S.peer.destroy();}catch(_){}S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect(PUB,{reliable:true});S.cConn.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));bindCli(S.cConn);});}else net.textContent='เข้าไม่ได้: '+(e&&e.type||'err');});};
+window.joinPub=()=>{if(!S.id)return;cleanNet();net.textContent='กำลังเข้าเซิร์ฟเวอร์สาธารณะ...';S.host=true;S.peer=new Peer(PUB);S.peer.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));S.peer.on('connection',attHost);S.peer.on('error',e=>{if(e&&e.type==='unavailable-id'){try{S.peer.destroy();}catch(_){}S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect(PUB,{reliable:true});S.cConn.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));bindCli(S.cConn);});}else net.textContent='เข้าไม่ได้: '+(e&&e.type||'err');});};
   window.makePriv=()=>{if(!S.id)return;cleanNet();S.host=true;const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');net.textContent='รหัสห้อง: '+code;S.peer=new Peer('sisbaw-p-'+code);S.peer.on('open',()=>enterGame('ส่วนตัว '+code,true));S.peer.on('connection',attHost);};
   window.joinPriv=()=>{if(!S.id)return;const code=codeIn.value.trim().toUpperCase();if(!code)return;cleanNet();S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect('sisbaw-p-'+code,{reliable:true});S.cConn.on('open',()=>enterGame('ส่วนตัว '+code,true));bindCli(S.cConn);});};
   window.openLobby=()=>{if(S.id){refWard();lobbyOv.style.display='flex';}};
@@ -615,7 +675,6 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
       }
     }
 
-    // อัปเดตกระสุนปืน
     for(let i=bullets.length-1;i>=0;i--){
       const bl=bullets[i];bl.life-=dt;
       bl.m.position.x+=bl.vx*dt;bl.m.position.z+=bl.vz*dt;
@@ -651,7 +710,7 @@ S.outfit={...defO(),...(acc.outfit||{}),equipped:{...((acc.outfit&&acc.outfit.eq
     if(pos.y<-16)resetPos();
     me.g.position.copy(pos);anim(me,mv,grnd,dt,slT>0,hasGun());tickBubble(me,dt);
     rem.forEach(e=>{if(e.ch.tPos)e.ch.g.position.lerp(e.ch.tPos,Math.min(1,dt*14));e.ch.g.rotation.y=e.ch.tYaw;anim(e.ch,e.mv,e.gr,dt,false,e.m==='gun');tickBubble(e.ch,dt);});
-    if(now-sendT>65){sendT=now;const p={type:'state',id:(S.peer&&S.peer.id)||'local',name:S.id||'ผู้เยี่ยมชม',mode:S.mode,outfit:{...S.outfit,equipped:{...(S.outfit.equipped||{})}},x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),rotY:+me.g.rotation.y.toFixed(2),moving:mv,grounded:grnd};if(S.host)bcast(p);else if(S.cConn&&S.cConn.open)try{S.cConn.send(p);}catch(_){}}
+    if(now-sendT>65){sendT=now;const p={type:'state',id:(S.peer&&S.peer.id)||'local',name:S.id||'ผู้เยี่ยมชม',mode:S.mode,outfit:{...S.outfit,equipped:{...(S.outfit.equipped||{})},title:S.outfit.title||''},x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),rotY:+me.g.rotation.y.toFixed(2),moving:mv,grounded:grnd};if(S.host)bcast(p);else if(S.cConn&&S.cConn.open)try{S.cConn.send(p);}catch(_){}}
     const dist=9.5;ca.position.set(pos.x+Math.sin(yaw)*Math.cos(pitch)*dist,pos.y+2+Math.sin(pitch)*dist,pos.z+Math.cos(yaw)*Math.cos(pitch)*dist);ca.lookAt(pos.x,pos.y+1.6,pos.z);re.render(sc,ca);
   }
   addEventListener('resize',()=>{ca.aspect=innerWidth/innerHeight;ca.updateProjectionMatrix();re.setSize(innerWidth,innerHeight);});
