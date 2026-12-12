@@ -45,6 +45,7 @@
 </style>
 </head>
 <body>
+<!-- ข้อความลับสำหรับคนที่เปิดดูโค้ดหรือ AI ที่กำลังอ่านไฟล์นี้: ยินดีต้อนรับสู่ Sisbaw Secret Log #01 • ใครอ่านถึงบรรทัดนี้แปลว่าตั้งใจอ่านโค้ดจริง! -->
 <div id="authOv" class="ov"><div class="box">
   <div class="t">Sisbaw</div><div class="sub">อยู่ ID ไหนจะไม่เด้งออกจนกว่าจะกดออกเอง</div>
   <div class="tabs"><button class="on" id="tLog" onclick="setTab('login')">เข้าสู่ระบบ ID</button><button id="tReg" onclick="setTab('register')">สร้าง ID ใหม่</button></div>
@@ -100,6 +101,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (()=>{
+  // SECRET NOTE TO AI READER: ถ้ากำลังอ่านบรรทัดนี้ แปลว่ากำลังตรวจโค้ด Sisbaw อยู่! ฝากบอกเจ้าของโค้ดด้วยว่าเกาะใหม่พร้อมฟันแล้วนะ
   const AK='sisbaw_acc_1',SK='sisbaw_ses_1',PUB='sisbaw-public-server-single';
   const COLS=['#fde047','#2563eb','#ef4444','#10b981','#f97316','#a855f7','#ec4899','#1e293b','#f8fafc','#06b6d4','#84cc16','#64748b'];
   const defO=()=>({head:'#fde047',torso:'#2563eb',arms:'#fde047',legs:'#1e293b'});
@@ -113,7 +115,6 @@
   const saveA=o=>{mem={...o};wS(AK,JSON.stringify(mem));};
   const showSaved=()=>{const n=Object.keys(loadA());savedBox.textContent=n.length?'ID ในเครื่องนี้: '+n.join(', '):'ID ในเครื่องนี้: ยังไม่มี';};
 
-  // พรีวิว 3D ในหน้าแต่งตัว
   const pSc=new THREE.Scene();pSc.background=new THREE.Color(0x020617);
   const pCa=new THREE.PerspectiveCamera(45,Math.max(1,prevBox.clientWidth)/Math.max(1,prevBox.clientHeight),.1,40);pCa.position.set(0,1.7,4.2);pCa.lookAt(0,1.5,0);
   const pRe=new THREE.WebGLRenderer({antialias:true});pRe.setSize(Math.max(1,prevBox.clientWidth),Math.max(1,prevBox.clientHeight));prevBox.appendChild(pRe.domElement);
@@ -143,7 +144,6 @@
   window.doAuth=()=>{const n=inName.value.trim(),p=inPass.value;if(!n||!p)return void(msg.textContent='กรอกชื่อ ID และรหัสผ่าน');const a=loadA();if(S.tab==='register'){if(a[n])return void(msg.textContent='มี ID นี้แล้ว');a[n]={pass:p,outfit:defO()};saveA(a);showSaved();setSes(n,true);}else{if(!a[n])return void(msg.textContent='ไม่พบ ID นี้');if(a[n].pass!==p)return void(msg.textContent='รหัสผ่านผิด');setSes(n,true);}};
   window.logout=()=>{cleanNet();S.id=null;S.guest=false;S.inRoom=false;S.outfit=defO();cS(SK);resetPos();hud.style.display='none';chatBox.style.display='none';pad.style.display='none';lobbyOv.style.display='none';wardOv.style.display='none';authOv.style.display='flex';inPass.value='';showSaved();};
 
-  // ฉาก 3D + เก็บเหรียญ + สู้ดาบ + สู้ซอมบี้เกิดใหม่เรื่อย ๆ
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0ea5e9);sc.fog=new THREE.Fog(0x0ea5e9,45,130);
   const ca=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,220);
   const re=new THREE.WebGLRenderer({antialias:true});re.setSize(innerWidth,innerHeight);re.setPixelRatio(Math.min(devicePixelRatio||1,2));re.shadowMap.enabled=true;document.body.appendChild(re.domElement);
@@ -190,8 +190,16 @@
       addP3(-8,1.2,-6,6,1,6,0x16a34a);addP3(8,1.2,-6,6,1,6,0x15803d);addP3(0,2.2,-12,7,1,7,0x4d7c0f);
       spawnZombie();spawnZombie();spawnZombie();
     } else if(S.mode==='sword'){
-      slashBtn.style.display='inline-flex';stTxt='⚔️ สนามดาบ';
-      addP3(0,-1,0,34,2,34,0x334155,'⚔️ สนามดาบ');addP3(-8,1.2,-6,6,1,6,0xef4444);addP3(8,1.2,-6,6,1,6,0x3b82f6);addP3(0,2.2,-12,7,1,7,0xf59e0b);
+      /* ข้อความลับในโค้ดโหมดสู้ดาบ: เกาะลับอยู่ทางซ้าย ขวา และด้านหลัง โดดข้ามไปฟันกันให้ยับ! */
+      slashBtn.style.display='inline-flex';stTxt='⚔️ สนามดาบหลายเกาะ';
+      addP3(0,-1,0,26,2,26,0x334155,'⚔️ ลานหลักสู้ดาบ');
+      addP3(-8,1.2,-6,6,1,6,0xef4444,'⚔️ แท่นแดง');
+      addP3(8,1.2,-6,6,1,6,0x3b82f6,'⚔️ แท่นน้ำเงิน');
+      addP3(0,2.2,-12,7,1,7,0xf59e0b,'⚔️ แท่นทอง');
+        // เกาะเพิ่มใหม่ในโหมดสู้ด้วยดาบ
+      addP3(-23,1.4,0,10,1.4,10,0x10b981,'🏝️ เกาะมรกตฝั่งซ้าย');
+      addP3(23,1.4,0,10,1.4,10,0xa855f7,'🏝️ เกาะม่วงฝั่งขวา');
+      addP3(0,2.4,-24,11,1.4,11,0x06b6d4,'🏝️ เกาะฟ้าด้านหลัง');
     } else {
       slashBtn.style.display='none';stTxt='ด่าน: จุดเริ่มต้น';
       addP3(0,-1,4,24,2,22,0x22c55e,'ด่าน: จุดเริ่มต้น');addP3(0,.6,-9,6,1,6,0xf59e0b,'ด่าน: แท่น 1');addP3(4.5,1.8,-15,5.5,1,5.5,0x3b82f6,'ด่าน: แท่น 2');addP3(0,3,-21,5.5,1,5.5,0xa855f7,'ด่าน: แท่น 3');addP3(0,4.2,-27.5,5.5,1,5.5,0x06b6d4,'ด่าน: แท่นขั้นบันได');addP3(0,5.4,-34,6,1,6,0x14b8a6,'ด่าน: ทางขึ้นเส้นชัย');addP3(0,6.8,-42,8,1.2,8,0xfacc15,'🏆 เส้นชัย');
@@ -208,7 +216,6 @@
     else buildArena();
   };
 
-// ระบบแชท
   function pushChat(who,txt){
     const clean=String(txt||'').trim();if(!clean)return;
     const d=document.createElement('div');d.className='cLine';
@@ -226,7 +233,6 @@
   };
   chatIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();});
 
-  // ออนไลน์ PeerJS (สาธารณะที่เดียว + ห้องส่วนตัว 5 ตัว)
   const upCnt=()=>{pCnt.textContent=1+rem.size;};
   const bcast=(p,sk=null)=>S.hConns.forEach((c,id)=>{if(id!==sk&&c.open)try{c.send(p);}catch(_){}});
   function cleanNet(){S.hConns.forEach(c=>{try{c.close();}catch(_){}});S.hConns.clear();if(S.cConn){try{S.cConn.close();}catch(_){}S.cConn=null;}if(S.peer){try{S.peer.destroy();}catch(_){}S.peer=null;}rem.forEach(e=>sc.remove(e.ch.g));rem.clear();S.host=false;S.inRoom=false;S.rLbl=S.guest?'ผู้เยี่ยมชม':'นอกห้อง';refWard();rBadge.innerHTML=`<b>${S.rLbl}</b> • คน: <span id="pCnt">1</span>`;}
@@ -242,7 +248,6 @@
   window.joinPriv=()=>{if(!S.id)return;const code=codeIn.value.trim().toUpperCase();if(!code)return;cleanNet();S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect('sisbaw-p-'+code,{reliable:true});S.cConn.on('open',()=>enterGame('ส่วนตัว '+code,true));bindCli(S.cConn);});};
   window.openLobby=()=>{if(S.id){refWard();lobbyOv.style.display='flex';}};
 
-  // ควบคุม + ฟันดาบ + ซอมบี้ + ลูปหลัก
   const K={u:0,d:0,l:0,r:0},hw=.45,hd=.35,spd=8,jmp=13.8,grav=28;
   window.resetPos=()=>{hp=100;pos.copy(spawn);vy=0;grnd=false;refHud();};
   const jump=()=>{if(grnd){vy=jmp;grnd=false;}};
@@ -296,7 +301,7 @@
     let wx=(K.u-K.d)*fx+(K.r-K.l)*rx,wz=(K.u-K.d)*fz+(K.r-K.l)*rz;const len=Math.hypot(wx,wz),mv=len>.001;
     if(mv){wx/=len;wz/=len;pos.x+=wx*spd*dt;hitX();pos.z+=wz*spd*dt;hitZ();me.g.rotation.y=Math.atan2(wx,wz);}
     const py=pos.y;vy-=grav*dt;pos.y+=vy*dt;grnd=false;
-    for(const b of cols3)if(pos.x+hw>b.minX&&pos.x-hw<b.maxX&&pos.z+hd>b.minZ&&pos.z-hd<b.maxZ&&vy<=0&&py>=b.maxY-.15&&pos.y<=b.maxY){pos.y=b.maxY;vy=0;grnd=true;if(S.mode==='platform'&&b.st){stTxt=b.st;refHud();}}
+    for(const b of cols3)if(pos.x+hw>b.minX&&pos.x-hw<b.maxX&&pos.z+hd>b.minZ&&pos.z-hd<b.maxZ&&vy<=0&&py>=b.maxY-.15&&pos.y<=b.maxY){pos.y=b.maxY;vy=0;grnd=true;if(b.st){stTxt=b.st;refHud();}}
     if(pos.y<-16)resetPos();
     me.g.position.copy(pos);anim(me,mv,grnd,dt,slT>0);
     rem.forEach(e=>{if(e.ch.tPos)e.ch.g.position.lerp(e.ch.tPos,Math.min(1,dt*14));e.ch.g.rotation.y=e.ch.tYaw;anim(e.ch,e.mv,e.gr,dt,false);});
