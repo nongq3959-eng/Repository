@@ -8,7 +8,7 @@
   *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#020617;font-family:system-ui,sans-serif;touch-action:none;color:#f8fafc}
   .ov{position:fixed;inset:0;background:rgba(2,6,23,.95);display:none;align-items:center;justify-content:center;padding:14px;touch-action:auto;overflow-y:auto}
-  #authOv{z-index:30;display:flex}#lobbyOv{z-index:20}#wardOv{z-index:25}#profOv{z-index:28}
+  #authOv{z-index:30;display:flex}#lobbyOv{z-index:20}#wardOv{z-index:25}#profOv{z-index:28}#botOv{z-index:27}
   .box{width:100%;max-width:420px;background:#0f172a;border:1px solid #334155;border-radius:18px;padding:14px}
   .t{font-size:20px;font-weight:900;color:#38bdf8;text-align:center}
   .sub{font-size:11px;color:#94a3b8;text-align:center;margin:3px 0 8px}
@@ -17,9 +17,9 @@
   .tabs button.on,.modes button.on{background:#2563eb;border-color:#60a5fa;color:#fff}
   .gunSub button.on{background:#d97706;border-color:#fbbf24;color:#fff}
   #gunSubRow{display:none}
-  input{width:100%;margin-top:7px;padding:8px 10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;font-size:13px;user-select:text;-webkit-user-select:text}
+  input,textarea{width:100%;margin-top:7px;padding:8px 10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;font-size:13px;user-select:text;-webkit-user-select:text;font-family:inherit}
   .btn{width:100%;margin-top:8px;padding:9px;border-radius:11px;border:none;font-weight:900;font-size:12px;cursor:pointer}
-  .g{background:#10b981;color:#052e16}.dk{background:#1e293b;color:#e2e8f0;border:1px solid #475569}.pu{background:#7c3aed;color:#fff;flex:1}.bl{background:#2563eb;color:#fff;flex:1}.gr{background:#059669;color:#fff}.cy{background:#0c4a6e;color:#e0f2fe;border:1px solid #38bdf8}
+  .g{background:#10b981;color:#052e16}.dk{background:#1e293b;color:#e2e8f0;border:1px solid #475569}.pu{background:#7c3aed;color:#fff;flex:1}.bl{background:#2563eb;color:#fff;flex:1}.gr{background:#059669;color:#fff}.cy{background:#0c4a6e;color:#e0f2fe;border:1px solid #38bdf8}.botB{background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff}
   .bar{display:flex;justify-content:space-between;align-items:center;background:#020617;border:1px solid #334155;border-radius:10px;padding:7px 10px;font-size:12px}
   .out{background:#7f1d1d;color:#fecaca;border:1px solid #f87171;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer}
   #prevBox{width:100%;height:155px;border-radius:12px;background:#020617;border:1px solid #334155;overflow:hidden;margin-top:6px}
@@ -42,6 +42,9 @@
   .profRow:last-child{border-bottom:none}
   .colChipRow{display:flex;gap:6px;align-items:center;margin-top:6px}
   .colChip{width:22px;height:22px;border-radius:6px;border:1px solid #cbd5e1}
+  .botChips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .botChip{padding:5px 8px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fcd34d;font-size:10px;font-weight:700;cursor:pointer}
+  #botStatus{min-height:18px;font-size:11px;color:#34d399;margin-top:6px;text-align:center}
   #msg,#net{min-height:15px;font-size:11px;text-align:center;margin-top:6px;color:#fbbf24}#msg{color:#fca5a5}
   #hud{position:fixed;top:10px;left:10px;right:10px;z-index:10;display:none;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
   .pill{background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.35);padding:7px 10px;border-radius:11px;font-size:11px}
@@ -95,10 +98,28 @@
     <button id="gZom" onclick="setGunSub('zombie')">🧟 โหมดยิงซอมบี้</button>
   </div>
   <button class="btn cy" id="wBtn" onclick="openWard()">🎨 แต่งตัว / ร้านค้า / คลัง / ฉายา</button>
+  <button class="btn botB" onclick="openBotModal()">🤖 บอทสร้างเกมใหม่ (บอกแนวเกมให้บอทสร้าง)</button>
   <div class="row"><button class="btn pu" onclick="joinPub()">🌍 เซิร์ฟเวอร์สาธารณะ (ที่เดียว)</button></div>
   <div class="row"><button class="btn bl" onclick="makePriv()">+ สร้างห้องส่วนตัว</button></div>
-  <div class="row"><input id="codeIn" maxlength="5" placeholder="รหัส 5 ตัว" style="margin:0;text-transform:uppercase"><button class="btn gr" style="flex:0 0 82px;margin:0" onclick="joinPriv()">เข้าห้อง</button></div>
+  <div class="row"><input id="codeIn" maxlength="5" placeholder="รหัส 5 ตัว (ห้อง/เกมบอท)" style="margin:0;text-transform:uppercase"><button class="btn gr" style="flex:0 0 82px;margin:0" onclick="joinPriv()">เข้าห้อง</button></div>
   <div id="net"></div>
+</div></div>
+
+<div id="botOv" class="ov"><div class="box">
+  <div class="t" style="font-size:18px;color:#fbbf24">🤖 บอทสร้างเกม Sisbaw</div>
+  <div class="sub">พิมพ์บอกเกมที่อยากได้ บอทจะสร้างเป็นเกมใหม่พร้อมรหัสให้คนอื่นเข้าเล่นด้วยได้เลย!</div>
+  <textarea id="botPrompt" rows="3" placeholder="เช่น: สร้างเกมออบบี้ลาวาสีส้ม 10 ด่าน หรือ เกมสู้ซอมบี้อวกาศสีม่วง หรือ เกมยิงปืนเกาะน้ำแข็ง"></textarea>
+  <div class="botChips">
+    <button type="button" class="botChip" onclick="fillBot('สร้างเกมออบบี้ลาวา 10 ด่าน')">🌋 ออบบี้ลาวา 10 ด่าน</button>
+    <button type="button" class="botChip" onclick="fillBot('สร้างเกมสู้ซอมบี้อวกาศสีม่วง')">👾 ซอมบี้อวกาศ</button>
+    <button type="button" class="botChip" onclick="fillBot('สร้างเกมสู้ดาบเกาะน้ำแข็ง')">❄️ สู้ดาบน้ำแข็ง</button>
+    <button type="button" class="botChip" onclick="fillBot('สร้างเกมยิงปืนปราสาททอง')">🏰 ยิงปืนปราสาททอง</button>
+  </div>
+  <div id="botStatus"></div>
+  <div class="row">
+    <button class="btn botB" style="flex:1" onclick="runBotCreate()">✨ ให้บอทสร้างและเปิดเกม</button>
+    <button class="btn dk" style="flex:0 0 84px" onclick="botOv.style.display='none'">ปิด</button>
+  </div>
 </div></div>
 
 <div id="wardOv" class="ov"><div class="box">
@@ -135,11 +156,11 @@
 </div>
 
 <div id="chatBox">
-  <div id="chatHead"><span>💬 แชท</span><button id="chatTog" type="button" onclick="togChat()">ย่อ</button></div>
+  <div id="chatHead"><span>💬 แชท (พิมพ์ "สร้างเกม ..." ได้)</span><button id="chatTog" type="button" onclick="togChat()">ย่อ</button></div>
   <div id="chatBody">
     <div id="chatLog"></div>
     <div id="chatRow">
-      <input id="chatIn" maxlength="80" placeholder="พิมพ์แชท...">
+      <input id="chatIn" maxlength="80" placeholder="พิมพ์แชท หรือ สร้างเกม...">
       <button id="chatSend" type="button" onclick="sendChat()">ส่ง</button>
     </div>
   </div>
@@ -173,7 +194,7 @@
 
   const defO=()=>({head:'#fde047',torso:'#2563eb',arms:'#fde047',legs:'#1e293b',equipped:{},title:''});
   const randO=()=>({head:COLS[Math.random()*12|0],torso:COLS[Math.random()*12|0],arms:COLS[Math.random()*12|0],legs:COLS[Math.random()*12|0],equipped:{},title:''});
-  const S={tab:'login',id:null,guest:false,part:'head',wardTab:'shop',inv:[],totalZKills:0,maxWave:1,outfit:defO(),inRoom:false,mode:'platform',gunSub:'pvp',peer:null,host:false,rLbl:'นอกห้อง',hConns:new Map(),cConn:null};
+  const S={tab:'login',id:null,guest:false,part:'head',wardTab:'shop',inv:[],totalZKills:0,maxWave:1,outfit:defO(),inRoom:false,mode:'platform',gunSub:'pvp',customGame:null,peer:null,host:false,rLbl:'นอกห้อง',hConns:new Map(),cConn:null};
   let mem={};
   const rS=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||null;}catch(_){try{return sessionStorage.getItem(k);}catch(__){return null;}}};
   const wS=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}try{sessionStorage.setItem(k,v);}catch(_){}};
@@ -241,7 +262,7 @@
       const meta=document.createElement('div');meta.className='itemMeta';
       const dot=document.createElement('div');dot.className='itemDot';dot.style.background=unlocked?'#f59e0b':'#334155';
       const info=document.createElement('div');
-      info.innerHTML=`<b>🏅 ${tObj.name}</b><br><span style="color:#94a3b8">${tObj.desc} (${tObj.prog()}) • ${unlocked?'ปลดล็อกแล้ว':'ยังไม่ปลดล็อก'}</span>`;
+info.innerHTML=`<b>🏅 ${tObj.name}</b><br><span style="color:#94a3b8">${tObj.desc} (${tObj.prog()}) • ${unlocked?'ปลดล็อกแล้ว':'ยังไม่ปลดล็อก'}</span>`;
       meta.append(dot,info);
 
       const act=document.createElement('button');
@@ -353,6 +374,90 @@
     profOv.style.display='flex';
   }
 
+  // ===== 🤖 บอทสร้างเกมใหม่จากคำสั่งข้อความ =====
+  function generateGameFromPrompt(rawPrompt){
+    const text=String(rawPrompt||'').trim();
+    const low=text.toLowerCase();
+    let baseMode='platform',gunSub='pvp';
+    if(/ซอมบี้|ผี|zombie/.test(low)){
+      baseMode=/ปืน|ยิง|gun/.test(low)?'gun':'zombie';
+      gunSub='zombie';
+    } else if(/ยิง|ปืน|gun|sniper/.test(low)){
+      baseMode='gun';gunSub='pvp';
+    } else if(/ดาบ|ฟัน|ต่อสู้|sword|pvp/.test(low)){
+      baseMode='sword';
+    }
+
+    let sky=0x0ea5e9,floorCol=0x22c55e,accentA=0xf59e0b,accentB=0x3b82f6,themeName='โลกใหม่';
+    if(/ลาวา|ไฟ|นรก|ภูเขาไฟ|lava|fire/.test(low)){sky=0x450a0a;floorCol=0x7f1d1d;accentA=0xf97316;accentB=0xfacc15;themeName='แดนลาวา';}
+    else if(/น้ำแข็ง|หิมะ|หนาว|ice|snow/.test(low)){sky=0x0c4a6e;floorCol=0xbae6fd;accentA=0x38bdf8;accentB=0xe0f2fe;themeName='เกาะน้ำแข็ง';}
+    else if(/อวกาศ|ดาว|ม่วง|กาแล็กซี|space/.test(low)){sky=0x090d16;floorCol=0x312e81;accentA=0xa855f7;accentB=0xec4899;themeName='สถานีอวกาศ';}
+    else if(/ทอง|ปราสาท|ราชา|gold|castle/.test(low)){sky=0x1e1b4b;floorCol=0xca8a04;accentA=0xfde047;accentB=0xf97316;themeName='ปราสาททองคำ';}
+    else if(/ป่า|เขียว|ธรรมชาติ|forest/.test(low)){sky=0x064e3b;floorCol=0x15803d;accentA=0x4ade80;accentB=0xa3e635;themeName='ป่าดึกดำบรรพ์';}
+    else if(/ไซเบอร์|นีออน|เมือง|cyber/.test(low)){sky=0x020617;floorCol=0x0f172a;accentA=0x06b6d4;accentB=0xf43f5e;themeName='เมืองไซเบอร์';}
+
+    const numMatch=text.match(/(\d+)/);
+    const count=numMatch?Math.max(4,Math.min(16,parseInt(numMatch[1],10))):7;
+    const cleanTitle=text.replace(/^สร้างเกม\s*/i,'').slice(0,26)||(`${themeName} (${baseMode})`);
+
+    const blocks=[],coinList=[];
+    if(baseMode==='platform'){
+      blocks.push({x:0,y:-1,z:4,w:22,h:2,d:20,c:floorCol,st:`🤖 ${cleanTitle} • จุดเริ่มต้น`});
+      let cx=0,cy=.6,cz=-8;
+      for(let i=1;i<=count;i++){
+        cx=Math.round(Math.sin(i*1.35)*5.5*10)/10;
+        cy=+(i*1.15).toFixed(2);
+        cz=-4-i*5.8;
+        const col=i%2===0?accentA:accentB;
+        blocks.push({x:cx,y:cy,z:cz,w:5.6,h:1,d:5.6,c:col,st:`🤖 ${cleanTitle} • ด่าน ${i}/${count}`});
+        coinList.push([cx,cy+1.55,cz]);
+      }
+      blocks.push({x:cx,y:+(cy+1.3).toFixed(2),z:cz-7,w:8.5,h:1.2,d:8.5,c:0xfacc15,st:`🏆 เส้นชัย ${cleanTitle}`});
+    } else {
+      blocks.push({x:0,y:-1,z:0,w:38,h:2,d:38,c:floorCol,st:`🤖 ${cleanTitle}`});
+      const pillars=Math.min(10,Math.max(4,count));
+      for(let i=0;i<pillars;i++){
+        const ang=(i/pillars)*Math.PI*2;
+        const rad=9+(i%2)*6;
+        const px=+(Math.cos(ang)*rad).toFixed(1);
+        const pz=+(Math.sin(ang)*rad).toFixed(1);
+        const py=1.1+(i%3)*.8;
+        blocks.push({x:px,y:py,z:pz,w:5.5,h:1.1,d:5.5,c:i%2===0?accentA:accentB,st:`🤖 ${cleanTitle} • จุดยุทธศาสตร์ ${i+1}`});
+      }
+    }
+    return {title:cleanTitle,baseMode,gunSub,sky,blocks,coinList,prompt:text};
+  }
+
+  window.openBotModal=()=>{if(!S.id)return;botStatus.textContent='';botOv.style.display='flex';};
+  window.fillBot=t=>{botPrompt.value=t;};
+  window.runBotCreate=()=>{
+    if(!S.id)return;
+    const promptTxt=botPrompt.value.trim()||'สร้างเกมออบบี้ผจญภัยโลกใหม่';
+    const spec=generateGameFromPrompt(promptTxt);
+    botStatus.textContent=`🤖 บอทกำลังสร้างเกม "${spec.title}" และเปิดห้องใหม่...`;
+    startBotGameRoom(spec);
+  };
+
+  function startBotGameRoom(spec){
+    cleanNet();
+    S.customGame=spec;
+    S.mode=spec.baseMode;
+    S.gunSub=spec.gunSub||'pvp';
+    const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+    S.host=true;
+    net.textContent=`🤖 เกมใหม่: ${spec.title} • รหัสเข้าเล่น: ${code}`;
+    S.peer=new Peer('sisbaw-p-'+code);
+    S.peer.on('open',()=>{
+      botOv.style.display='none';
+      enterGame(`🤖 ${spec.title} [${code}]`,true);
+      pushChat('🤖 บอทสร้างเกม',`สร้างเกม "${spec.title}" เสร็จแล้ว! บอกเพื่อนใส่รหัส ${code} เพื่อเข้ามาเล่นด้วยกันได้เลย`);
+    });
+    S.peer.on('connection',attHost);
+    S.peer.on('error',e=>{
+      botStatus.textContent='สร้างห้องออนไลน์ไม่สำเร็จ: '+(e&&e.type||'err');
+    });
+  }
+
   window.setTab=t=>{S.tab=t;tLog.classList.toggle('on',t==='login');tReg.classList.toggle('on',t==='register');msg.textContent='';};
   function setSes(n,save){
     S.guest=false;S.id=n;const a=loadA();
@@ -365,7 +470,7 @@
   }
   window.asGuest=()=>{cleanNet();S.guest=true;S.id='ผู้เยี่ยมชม';S.outfit=randO();S.inv=[];S.totalZKills=0;S.maxWave=1;cS(SK);idLbl.textContent='ผู้เยี่ยมชม';authOv.style.display='none';refWard();applyChar(me,'ผู้เยี่ยมชม',S.outfit);enterGame('สาธารณะ (ที่เดียว)',false);};
   window.doAuth=()=>{const n=inName.value.trim(),p=inPass.value;if(!n||!p)return void(msg.textContent='กรอกชื่อ ID และรหัสผ่าน');const a=loadA();if(S.tab==='register'){if(a[n])return void(msg.textContent='มี ID นี้แล้ว');a[n]={pass:p,outfit:defO(),inv:[],totalZKills:0,maxWave:1};saveA(a);showSaved();setSes(n,true);}else{if(!a[n])return void(msg.textContent='ไม่พบ ID นี้');if(a[n].pass!==p)return void(msg.textContent='รหัสผ่านผิด');setSes(n,true);}};
-  window.logout=()=>{cleanNet();S.id=null;S.guest=false;S.inRoom=false;S.outfit=defO();S.inv=[];S.totalZKills=0;S.maxWave=1;cS(SK);resetPos();hud.style.display='none';chatBox.style.display='none';pad.style.display='none';lobbyOv.style.display='none';wardOv.style.display='none';profOv.style.display='none';authOv.style.display='flex';inPass.value='';showSaved();};
+  window.logout=()=>{cleanNet();S.id=null;S.guest=false;S.inRoom=false;S.customGame=null;S.outfit=defO();S.inv=[];S.totalZKills=0;S.maxWave=1;cS(SK);resetPos();hud.style.display='none';chatBox.style.display='none';pad.style.display='none';lobbyOv.style.display='none';wardOv.style.display='none';profOv.style.display='none';botOv.style.display='none';authOv.style.display='flex';inPass.value='';showSaved();};
 
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0ea5e9);sc.fog=new THREE.Fog(0x0ea5e9,45,130);
   const ca=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,220);
@@ -381,7 +486,6 @@
 
   const hasBlade=()=>S.mode==='sword'||S.mode==='zombie';
   const hasGun=()=>S.mode==='gun';
-  // ดาบจะเป็นสีทองและชาร์จ +0.5 เฉพาะตอนถือดาบและสวมใส่ฉายา "นักเอาชีวิตรอด" อยู่เท่านั้น
   const hasGoldenTitleSword=()=>hasBlade()&&S.outfit.title==='surv100';
 
   function makeBubbleSprite(text){
@@ -511,7 +615,7 @@
     drops.push({m,p:new THREE.Vector3(x,.55,z),heal:20});
   }
 
-  function spawnZombie(){
+function spawnZombie(){
     const activeZ=(S.mode==='zombie')||(S.mode==='gun'&&S.gunSub==='zombie');
     if(!activeZ||zombies.length>=12)return;
     const ang=Math.random()*Math.PI*2,rad=11+Math.random()*9;
@@ -566,6 +670,27 @@
   function buildArena(){
     while(grp.children.length)grp.remove(grp.children[0]);cols3.length=0;coins.length=0;clearZombies();clearDrops();clearBullets();cGot=0;hp=100;wave=1;zKills=0;zSpawnT=0;swordBonusDmg=0;swordChargeAcc=0;pos.copy(spawn);vy=0;jumpsLeft=2;
     slashBtn.style.display='none';shootBtn.style.display='none';
+
+    if(S.customGame){
+      const cg=S.customGame;
+      sc.background=new THREE.Color(cg.sky||0x0ea5e9);
+      sc.fog=new THREE.Fog(cg.sky||0x0ea5e9,45,140);
+      if(cg.baseMode==='gun')shootBtn.style.display='inline-flex';
+      if(cg.baseMode==='sword'||cg.baseMode==='zombie')slashBtn.style.display='inline-flex';
+      stTxt=`🤖 ${cg.title}`;
+      (cg.blocks||[]).forEach(b=>addP3(b.x,b.y,b.z,b.w,b.h,b.d,b.c,b.st||stTxt));
+      (cg.coinList||[]).forEach(([x,y,z])=>{
+        const m=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0xfde047,emissive:0xf59e0b,emissiveIntensity:.35}));
+        m.position.set(x,y,z);grp.add(m);coins.push({m,p:new THREE.Vector3(x,y,z),d:false});
+      });
+      if(cg.baseMode==='zombie'||(cg.baseMode==='gun'&&cg.gunSub==='zombie')){spawnZombie();spawnZombie();spawnZombie();}
+      syncWeapons();refHud();
+      return;
+    }
+
+    sc.background=new THREE.Color(0x0ea5e9);
+    sc.fog=new THREE.Fog(0x0ea5e9,45,130);
+
     if(S.mode==='gun'){
       shootBtn.style.display='inline-flex';
       stTxt='🔫 สนามยิงปืน';
@@ -597,6 +722,7 @@
   }
 
   window.setGunSub=gs=>{
+    S.customGame=null;
     S.gunSub=gs==='zombie'?'zombie':'pvp';
     gPvp.classList.toggle('on',S.gunSub==='pvp');
     gZom.classList.toggle('on',S.gunSub==='zombie');
@@ -605,6 +731,7 @@
   };
 
   window.setMode=m=>{
+    S.customGame=null;
     S.mode=(m==='sword'||m==='zombie'||m==='gun')?m:'platform';
     mPlat.classList.toggle('on',S.mode==='platform');
     mSword.classList.toggle('on',S.mode==='sword');
@@ -635,6 +762,11 @@
     const txt=chatIn.value.trim();if(!txt)return;
     const who=S.id||'ผู้เยี่ยมชม';
     pushChat(who,txt,null);chatIn.value='';
+    if(/^สร้างเกม/i.test(txt)){
+      const spec=generateGameFromPrompt(txt);
+      startBotGameRoom(spec);
+      return;
+    }
     const pkt={type:'chat',who,txt,senderId:(S.peer&&S.peer.id)||null};
     if(S.host)bcast(pkt);else if(S.cConn&&S.cConn.open)try{S.cConn.send(pkt);}catch(_){}
   };
@@ -671,13 +803,45 @@
     e.ch.tPos=new THREE.Vector3(m.x,m.y,m.z);e.ch.tYaw=m.rotY||0;e.mv=!!m.moving;e.gr=m.grounded!==false;
   }
   const dropRem=id=>{const e=rem.get(id);if(e){if(e.ch.bub)e.ch.g.remove(e.ch.bub);sc.remove(e.ch.g);rem.delete(id);upCnt();}};
-  function attHost(c){S.hConns.set(c.peer,c);upCnt();c.on('data',d=>{if(!d)return;if(d.type==='state'){const p={...d,id:c.peer};applyRem(p);bcast(p,c.peer);}else if(d.type==='chat'){pushChat(d.who,d.txt,c.peer);bcast(d,c.peer);}else if(d.type==='hit'&&S.peer&&d.t===S.peer.id)onHit(d.dmg||20,c.peer);else if(d.type==='ko'&&S.peer&&d.k===S.peer.id){kills++;refHud();}else if(d.type==='ko'&&d.k)bcast(d,c.peer);});c.on('close',()=>{S.hConns.delete(c.peer);dropRem(c.peer);bcast({type:'leave',id:c.peer});});}
-  function bindCli(c){c.on('data',d=>{if(!d)return;if(d.type==='state')applyRem(d);else if(d.type==='chat')pushChat(d.who,d.txt,d.senderId||null);else if(d.type==='leave')dropRem(d.id);else if(d.type==='hit'&&S.peer&&d.t===S.peer.id)onHit(d.dmg||20,d.a);else if(d.type==='ko'&&S.peer&&d.k===S.peer.id){kills++;refHud();}});c.on('close',()=>{S.inRoom=false;refWard();stTxt='หลุดจากห้อง';refHud();});}
+  function attHost(c){
+    S.hConns.set(c.peer,c);upCnt();
+    c.on('open',()=>{
+      if(S.customGame)try{c.send({type:'botGame',spec:S.customGame});}catch(_){}
+    });
+    c.on('data',d=>{
+      if(!d)return;
+      if(d.type==='reqSpec'&&S.customGame){try{c.send({type:'botGame',spec:S.customGame});}catch(_){}return;}
+      if(d.type==='state'){const p={...d,id:c.peer};applyRem(p);bcast(p,c.peer);}
+      else if(d.type==='chat'){pushChat(d.who,d.txt,c.peer);bcast(d,c.peer);}
+      else if(d.type==='hit'&&S.peer&&d.t===S.peer.id)onHit(d.dmg||20,c.peer);
+      else if(d.type==='ko'&&S.peer&&d.k===S.peer.id){kills++;refHud();}
+      else if(d.type==='ko'&&d.k)bcast(d,c.peer);
+    });
+    c.on('close',()=>{S.hConns.delete(c.peer);dropRem(c.peer);bcast({type:'leave',id:c.peer});});
+  }
+  function bindCli(c){
+    c.on('data',d=>{
+      if(!d)return;
+      if(d.type==='botGame'&&d.spec){
+        S.customGame=d.spec;
+        S.mode=d.spec.baseMode||'platform';
+        S.gunSub=d.spec.gunSub||'pvp';
+        buildArena();
+        pushChat('🤖 บอทสร้างเกม',`โหลดแผนที่เกม "${d.spec.title}" เรียบร้อย!`);
+      }
+      else if(d.type==='state')applyRem(d);
+      else if(d.type==='chat')pushChat(d.who,d.txt,d.senderId||null);
+      else if(d.type==='leave')dropRem(d.id);
+      else if(d.type==='hit'&&S.peer&&d.t===S.peer.id)onHit(d.dmg||20,d.a);
+      else if(d.type==='ko'&&S.peer&&d.k===S.peer.id){kills++;refHud();}
+    });
+    c.on('close',()=>{S.inRoom=false;refWard();stTxt='หลุดจากห้อง';refHud();});
+  }
   window.enterGame=(lbl,inR)=>{if(!S.id)return;S.inRoom=!!inR;refWard();S.rLbl=lbl;rBadge.innerHTML=`<b>${lbl}</b> • คน: <span id="pCnt">${1+rem.size}</span>`;applyChar(me,S.id,S.outfit);lobbyOv.style.display='none';wardOv.style.display='none';hud.style.display='flex';chatBox.style.display='flex';pad.style.display='flex';buildArena();};
 
-  window.joinPub=()=>{if(!S.id)return;cleanNet();net.textContent='กำลังเข้าเซิร์ฟเวอร์สาธารณะ...';S.host=true;S.peer=new Peer(PUB);S.peer.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));S.peer.on('connection',attHost);S.peer.on('error',e=>{if(e&&e.type==='unavailable-id'){try{S.peer.destroy();}catch(_){}S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect(PUB,{reliable:true});S.cConn.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));bindCli(S.cConn);});}else net.textContent='เข้าไม่ได้: '+(e&&e.type||'err');});};
-  window.makePriv=()=>{if(!S.id)return;cleanNet();S.host=true;const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');net.textContent='รหัสห้อง: '+code;S.peer=new Peer('sisbaw-p-'+code);S.peer.on('open',()=>enterGame('ส่วนตัว '+code,true));S.peer.on('connection',attHost);};
-  window.joinPriv=()=>{if(!S.id)return;const code=codeIn.value.trim().toUpperCase();if(!code)return;cleanNet();S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect('sisbaw-p-'+code,{reliable:true});S.cConn.on('open',()=>enterGame('ส่วนตัว '+code,true));bindCli(S.cConn);});};
+  window.joinPub=()=>{if(!S.id)return;cleanNet();S.customGame=null;net.textContent='กำลังเข้าเซิร์ฟเวอร์สาธารณะ...';S.host=true;S.peer=new Peer(PUB);S.peer.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));S.peer.on('connection',attHost);S.peer.on('error',e=>{if(e&&e.type==='unavailable-id'){try{S.peer.destroy();}catch(_){}S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect(PUB,{reliable:true});S.cConn.on('open',()=>enterGame('สาธารณะ (ที่เดียว)',true));bindCli(S.cConn);});}else net.textContent='เข้าไม่ได้: '+(e&&e.type||'err');});};
+  window.makePriv=()=>{if(!S.id)return;cleanNet();S.customGame=null;S.host=true;const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');net.textContent='รหัสห้อง: '+code;S.peer=new Peer('sisbaw-p-'+code);S.peer.on('open',()=>enterGame('ส่วนตัว '+code,true));S.peer.on('connection',attHost);};
+  window.joinPriv=()=>{if(!S.id)return;const code=codeIn.value.trim().toUpperCase();if(!code)return;cleanNet();S.customGame=null;S.host=false;S.peer=new Peer();S.peer.on('open',()=>{S.cConn=S.peer.connect('sisbaw-p-'+code,{reliable:true});S.cConn.on('open',()=>{enterGame('ห้อง/เกม '+code,true);try{S.cConn.send({type:'reqSpec'});}catch(_){}});bindCli(S.cConn);});};
   window.openLobby=()=>{if(S.id){refWard();lobbyOv.style.display='flex';}};
 
   const K={u:0,d:0,l:0,r:0},hw=.45,hd=.35,spd=8,jmp=13.8,grav=28;
@@ -744,7 +908,7 @@
   shootBtn.onpointerdown=e=>{e.preventDefault();shoot();};
   jumpBtn.onpointerdown=e=>{e.preventDefault();jump();};
   [['kU','u'],['kD','d'],['kL','l'],['kR','r']].forEach(([id,p])=>{const el=document.getElementById(id);el.onpointerdown=e=>{e.preventDefault();K[p]=1;};el.onpointerup=el.onpointerleave=el.onpointercancel=()=>{K[p]=0;};});
-  addEventListener('keydown',e=>{if(document.activeElement===chatIn)return;const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')K.u=1;if(k==='s'||e.key==='ArrowDown')K.d=1;if(k==='a'||e.key==='ArrowLeft')K.l=1;if(k==='d'||e.key==='ArrowRight')K.r=1;if(e.code==='Space'){e.preventDefault();jump();}if(k==='f'||k==='j')slash();if(k==='e'||e.key==='Enter')shoot();});
+  addEventListener('keydown',e=>{if(document.activeElement===chatIn||document.activeElement===botPrompt)return;const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')K.u=1;if(k==='s'||e.key==='ArrowDown')K.d=1;if(k==='a'||e.key==='ArrowLeft')K.l=1;if(k==='d'||e.key==='ArrowRight')K.r=1;if(e.code==='Space'){e.preventDefault();jump();}if(k==='f'||k==='j')slash();if(k==='e'||e.key==='Enter')shoot();});
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')K.u=0;if(k==='s'||e.key==='ArrowDown')K.d=0;if(k==='a'||e.key==='ArrowLeft')K.l=0;if(k==='d'||e.key==='ArrowRight')K.r=0;});
   let pid=null,lx=0,ly=0,movedTap=false;
   re.domElement.onpointerdown=e=>{if(pid===null){pid=e.pointerId;lx=e.clientX;ly=e.clientY;movedTap=false;}};
@@ -845,4 +1009,3 @@
 </script>
 </body>
 </html>
-  
